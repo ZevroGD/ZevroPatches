@@ -16,7 +16,7 @@ private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/androi
  */
 val organicMapsHideHelpButtonPatch = resourcePatch(
     name = "Hide Organic Maps help button",
-    description = "Hides the Help button from the bottom map toolbar.",
+    description = "Hides the Help button while keeping Search, Bookmarks and Menu centered in the bottom toolbar.",
 ) {
     compatibleWith(organicMapsCompatibility)
 
