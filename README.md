@@ -41,4 +41,4 @@ Enable all three for linear, constant-speed lesson progress. Other progress bars
 
 | Patch | Description |
 |---|---|
-| Hide Organic Maps help button | Removes the Help button from the bottom map toolbar. |
+| Hide Organic Maps help button | Hides Help and centers Search, Bookmarks, and Menu as a compact group. |
