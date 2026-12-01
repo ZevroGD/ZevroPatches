@@ -1,48 +1,28 @@
 # Zevro Patches
 
-Morphe patches for the Duolingo Android app.
+A collection of patches for the Duolingo Android app, focused on lesson progress, leagues, and video calls.
 
-**Target: Duolingo 6.98.4 (2463) only.** Duolingo's code is obfuscated, so the fingerprints use names that change
-with every release. On any other version the patches fail instead of patching the wrong thing.
+**Currently targets Duolingo 6.98.4 (2463).**
 
-The patch bundle has been built and its JVM loader tests have passed in GitHub Actions. The patches have not yet been verified in a live Duolingo installation. See "Testing" below.
+## Lesson progress
 
-## Patches
+- **Linear lesson progress:** Makes the lesson progress bar fill proportionally to completed steps, removing Duolingo's experimental nonlinear progress curve.
+- **Constant speed lesson progress:** Animates progress at a constant speed, with duration based on the distance travelled. Includes options for the full-bar duration and an optional cap on long updates.
+- **Disable Rive lesson progress bar:** Uses the standard Android progress bar instead of Duolingo's experimental Rive bar.
 
-Every patch is independently selectable.
+The three progress patches can be enabled together for a linear, constant-speed lesson progress bar. Other progress bars, such as quest progress, are unaffected.
 
-### Lesson progress bar
+## Leagues
 
-| Patch | What it does |
-|---|---|
-| Linear lesson progress | Removes the experiment curve (`log4(1 + 3p)` and variants) that bends the bar's fill, so it fills in proportion to completed steps. |
-| Constant speed lesson progress | Animates the lesson bars at constant speed: duration proportional to distance, no start delay, no easing or overshoot. Options: full bar duration (default 5000 ms) and an optional longest-single-update cap (default off). |
-| Disable Rive lesson progress bar | Always uses the Android bar instead of the experimental Rive animation, whose easing cannot be changed from code. |
+- **Remove leagues:** Disables leaderboards, removing Leagues and the Diamond Tournament from the app. Attempts to open the Leagues tab are redirected to Learn.
+- **Block leagues notifications:** Blocks push notifications related to leagues, leaderboards, tournaments, and friend nudges.
 
-Use all three for genuinely constant-speed progress. Quest and other progress bars are not touched.
+## Video calls
 
-### Leagues
+- **Remove video calls:** Removes the video call tab and related promotions in session-end screens, app-open screens, the Practice Hub, and selected Plus screens.
+- **Remove video call path nodes:** Removes video call levels from the learning path. This patch is experimental and disabled by default.
+- **Hide video call quests:** Hides the two daily quests that require completing a video call.
 
-| Patch | What it does |
-|---|---|
-| Remove leagues | Removes Leagues and the Diamond Tournament by making Duolingo treat leaderboards as disabled, and redirects any attempt to open the Leagues tab to Learn. |
-| Block leagues notifications | Drops Leagues, leaderboard, tournament and friend-nudge push notifications. |
+## Compatibility
 
-### Video calls
-
-| Patch | What it does |
-|---|---|
-| Remove video calls | Removes the video call tab and its promotions: session end, app open, Practice Hub, Plus purchase carousel and Plus checklist. |
-| Remove video call path nodes (experimental, off by default) | Removes video call levels from the learning path. Unit completion is untested. |
-| Hide video call quests | Hides the two daily quests that require a video call. |
-
-### Not covered
-
-- The league repair and league result screens, the notification settings rows and channel, and background leaderboard fetches.
-- The Plus perks list for subscribers, and playable-ad promos.
-
-## Testing
-
-After building, check on a device: a lesson (steady bar, quests unchanged), the home tabs, a session end, the Practice
-Hub, the Plus screens and the quests tab. Enable the experimental path node patch separately and complete a unit that
-has video call levels.
+These patches currently target **Duolingo 6.98.4 (2463)** on Android. They are not intended for other app versions.
