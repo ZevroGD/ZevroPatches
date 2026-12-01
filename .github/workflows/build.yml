@@ -229,6 +229,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add patches-bundle.json patches-list.json CHANGELOG.md
           git commit -m "chore: update Morphe source metadata for v$VERSION"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
 
       - name: Publish GitHub release
