@@ -94,7 +94,6 @@ jobs:
           changelog = pathlib.Path("CHANGELOG.md")
           old = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
           changelog.write_text(entry + ("\n" + old.lstrip() if old else ""), encoding="utf-8")
-          pathlib.Path("release-notes.md").write_text(entry, encoding="utf-8")
           PY
 
       - name: Setup Java
@@ -197,13 +196,13 @@ jobs:
       - name: Update Morphe source metadata
         env:
           VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
           version = os.environ["VERSION"]
+          release_notes = os.environ["RELEASE_NOTES"].strip()
           path = "patches-bundle.json"
-          with open("release-notes.md", encoding="utf-8") as f:
-              release_notes = f.read().strip()
           data = {
               "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
               "description": release_notes,
@@ -232,9 +231,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
           gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
             --target "$(git rev-parse HEAD)" \
             --title "Zevro Patches v$VERSION" \
-            --notes-file release-notes.md
+            --notes "$RELEASE_NOTES"
 
