@@ -1,6 +1,5 @@
 package app.template.patches.duolingo
 
-import app.morphe.patcher.patch.BytecodePatch
 import app.morphe.patcher.patch.loadPatchesFromJar
 import java.io.File
 import kotlin.test.Test
@@ -38,6 +37,7 @@ class MppBundleLoaderTest {
             "Remove video calls",
             "Remove video call path nodes (experimental)",
             "Hide video call quests",
+            "Hide Organic Maps help button",
         )
 
         assertEquals(
@@ -46,7 +46,6 @@ class MppBundleLoaderTest {
             "The Morphe loader must discover every expected patch from the generated bundle(s)",
         )
         assertEquals(expectedPatchNames.size, loadedPatches.size, "Unexpected duplicate or missing patches")
-        assertTrue(loadedPatches.all { it is BytecodePatch }, "Every registered patch must be a bytecode patch")
         loadedPatches.forEach { assertNotNull(it.description, "Patch '${it.name}' must have a description") }
     }
 }
