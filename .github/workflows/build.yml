@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version number for this release"
+        description: "Enter the next semantic version. Use PATCH for fixes, MINOR for new features, or MAJOR for breaking changes."
         required: true
         type: string
       release_notes:
-        description: "Describe the change and identify the affected app"
+        description: "Write: App name: what changed and how it affects users. Be specific about the behaviour improved or fixed, not just the patch title."
         required: true
         type: string
 
