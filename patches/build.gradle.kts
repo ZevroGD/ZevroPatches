@@ -14,7 +14,6 @@ patches {
 }
 
 dependencies {
-    implementation(libs.morphe.patcher)
     testImplementation(kotlin("test-junit5"))
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
 }
