@@ -90,14 +90,14 @@ jobs:
           date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
           repo = os.environ["REPOSITORY"]
           heading = f"# [{version}](https://github.com/{repo}/compare/{previous}...v{version}) ({date})"
-          entry = f"{heading}\\n\\n{notes}\\n"
+          entry = f"{heading}\n\n{notes}\n"
 
           changelog = pathlib.Path("CHANGELOG.md")
           old = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-          changelog.write_text(entry + ("\\n" + old.lstrip() if old else ""), encoding="utf-8")
+          changelog.write_text(entry + ("\n" + old.lstrip() if old else ""), encoding="utf-8")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"notes={notes}\\n")
+              output.write(f"notes={notes}\n")
           PY
 
       - name: Setup Java
