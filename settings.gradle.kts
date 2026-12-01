@@ -34,5 +34,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "morphe-patches-duolingo"
+rootProject.name = "ZevroPatches"
 include(":patches")
