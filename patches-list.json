@@ -236,6 +236,25 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Hide Organic Maps help button",
+      "description": "Removes the Help button from the bottom map toolbar.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "app.organicmaps",
+          "name": "Organic Maps",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": []
+        }
+      ],
+      "options": []
     }
   ]
 }
