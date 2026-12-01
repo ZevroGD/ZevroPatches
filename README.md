@@ -1,4 +1,4 @@
-# morphe-patches-duolingo
+# Zevro Patches
 
 Morphe patches for the Duolingo Android app.
 
