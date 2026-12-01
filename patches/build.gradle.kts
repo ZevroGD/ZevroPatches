@@ -4,11 +4,11 @@ version = providers.gradleProperty("version").orElse("0.0.0").get()
 patches {
     about {
         name = "Zevro Patches"
-        description = "Custom patches for Duolingo."
-        source = "https://github.com/ZevroGD/morphe-patches-duolingo"
+        description = "Morphe patches for Android apps, with app-specific tweaks and quality-of-life improvements."
+        source = "https://github.com/ZevroGD/ZevroPatches"
         author = "Zevro"
         contact = "https://github.com/ZevroGD"
-        website = "https://github.com/ZevroGD/morphe-patches-duolingo"
+        website = "https://github.com/ZevroGD/ZevroPatches"
         license = "GPLv3"
     }
 }
