@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Enter the next semantic version. Use PATCH for fixes, MINOR for new features, or MAJOR for breaking changes."
+        description: "Enter numbers only in MAJOR.MINOR.PATCH format (for example, 1.1.4). Increase the last number for fixes, the middle number for new features, or the first number for breaking changes."
         required: true
         type: string
       release_notes:
@@ -60,7 +60,7 @@ jobs:
           catalog["version"] = os.environ["VERSION"]
           with open(path, "w", encoding="utf-8") as f:
               json.dump(catalog, f, indent=2)
-              f.write("\n")
+              f.write("\\n")
           PY
 
       - name: Prepare app-scoped changelog
@@ -131,7 +131,7 @@ jobs:
           files=(patches/build/libs/*.mpp)
           if [ "${#files[@]}" -ne 1 ]; then
             echo "::error::Expected exactly one .mpp file, found ${#files[@]}"
-            printf '%s\n' "${files[@]}"
+            printf '%s\\n' "${files[@]}"
             exit 1
           fi
           python3 - "${files[0]}" "$VERSION" <<'PY'
@@ -139,8 +139,6 @@ jobs:
           import zipfile
 
           bundle, version = sys.argv[1:]
-          # The old DuolingoLinearProgressBarPatch.kt file was replaced by
-          # DuolingoProgressBarPatches.kt, which now defines three top-level patches.
           expected_symbols = [
               b"app/template/patches/duolingo/DuolingoProgressBarPatchesKt",
               b"getDuolingoLinearProgressMappingPatch",
@@ -216,14 +214,14 @@ jobs:
           }
           with open(path, "w", encoding="utf-8") as f:
               json.dump(data, f, indent=2)
-              f.write("\n")
+              f.write("\\n")
           catalog_path = "patches-list.json"
           with open(catalog_path, encoding="utf-8") as f:
               catalog = json.load(f)
           catalog["version"] = version
           with open(catalog_path, "w", encoding="utf-8") as f:
               json.dump(catalog, f, indent=2)
-              f.write("\n")
+              f.write("\\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -239,8 +237,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
-          gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
-            --target "$(git rev-parse HEAD)" \
-            --title "Zevro Patches v$VERSION" \
+          gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \\
+            --target "$(git rev-parse HEAD)" \\
+            --title "Zevro Patches v$VERSION" \\
             --notes "$RELEASE_NOTES"
-
