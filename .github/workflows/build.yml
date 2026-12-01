@@ -79,7 +79,7 @@ jobs:
 
           version = os.environ["VERSION"]
           notes = os.environ["RELEASE_NOTES"].strip()
-          if not notes or not re.search(r"(?m)^[*+-]\\s+", notes):
+          if not notes or not re.search(r"(?m)^[*+-]\s+", notes):
               raise SystemExit("Release notes must contain at least one Markdown bullet.")
           previous = subprocess.check_output(
               ["git", "describe", "--tags", "--abbrev=0"], text=True
@@ -87,13 +87,13 @@ jobs:
           date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
           repo = os.environ["REPOSITORY"]
           heading = (
-              f"# [${version}](https://github.com/${repo}/compare/${previous}...v${version}) "
-              f"(${date})"
+              f"# [{version}](https://github.com/{repo}/compare/{previous}...v{version}) "
+              f"({date})"
           )
-          entry = f"{heading}\\n\\n{notes}\\n"
+          entry = f"{heading}\n\n{notes}\n"
           changelog = pathlib.Path("CHANGELOG.md")
           old = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-          changelog.write_text(entry + ("\\n" + old.lstrip() if old else ""), encoding="utf-8")
+          changelog.write_text(entry + ("\n" + old.lstrip() if old else ""), encoding="utf-8")
           pathlib.Path("release-notes.md").write_text(entry, encoding="utf-8")
           PY
 
