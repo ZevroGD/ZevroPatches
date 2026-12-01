@@ -33,3 +33,12 @@ Enable all three for linear, constant-speed lesson progress. Other progress bars
 | Remove video calls | Removes the video call tab and related promotions in session-end screens, app-open screens, the Practice Hub, and selected Plus screens. |
 | Remove video call path nodes | Removes video call levels from the learning path. **Experimental; disabled by default.** |
 | Hide video call quests | Hides the two daily quests that require completing a video call. |
+
+### Organic Maps
+
+**Package:** `app.organicmaps`  
+**Version support:** All versions with the supported map toolbar layout
+
+| Patch | Description |
+|---|---|
+| Hide Organic Maps help button | Removes the Help button from the bottom map toolbar. |
