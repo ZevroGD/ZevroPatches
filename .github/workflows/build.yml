@@ -56,7 +56,7 @@ jobs:
           catalog["version"] = os.environ["VERSION"]
           with open(path, "w", encoding="utf-8") as f:
               json.dump(catalog, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Setup Java
