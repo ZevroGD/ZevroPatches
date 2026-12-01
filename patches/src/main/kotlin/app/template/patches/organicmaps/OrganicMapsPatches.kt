@@ -5,18 +5,18 @@ import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
 
-private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
+private const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
 
 /**
- * Hides the Help button while preserving the bottom toolbar's constraint chain.
+ * Removes Help and packs Search, Bookmarks, and Menu into a centered group.
  *
- * The Help include must remain in the layout: Search, Bookmarks, and Menu are
- * positioned through a ConstraintLayout chain that includes the Help button.
- * Marking it GONE lets ConstraintLayout redistribute the remaining buttons.
+ * The three remaining buttons form a packed horizontal ConstraintLayout chain,
+ * constrained to both sides of the parent. This keeps the group centered rather
+ * than leaving the buttons spread across the full width of the screen.
  */
 val organicMapsHideHelpButtonPatch = resourcePatch(
     name = "Hide Organic Maps help button",
-    description = "Hides the Help button while keeping the bottom toolbar centered. Patching may erase saved bookmarks and downloaded maps; back up your Organic Maps data first.",
+    description = "Hides Help and centers Search, Bookmarks, and Menu as a compact group. Back up Organic Maps data before patching or reinstalling.",
 ) {
     compatibleWith(organicMapsCompatibility)
 
@@ -26,7 +26,7 @@ val organicMapsHideHelpButtonPatch = resourcePatch(
             "Could not find an Organic Maps bottom toolbar layout."
         }
 
-        var hiddenButton = false
+        var patchedLayouts = 0
 
         layouts.forEach { path ->
             document(path).use { layout ->
@@ -34,21 +34,53 @@ val organicMapsHideHelpButtonPatch = resourcePatch(
                 val elements = (0 until includes.length)
                     .mapNotNull { includes.item(it) as? Element }
 
-                elements
-                    .filter { it.getAttribute("layout") == "@layout/map_buttons_help" }
-                    .forEach { help ->
-                        help.setAttributeNS(
-                            ANDROID_NAMESPACE,
-                            "android:visibility",
-                            "gone",
-                        )
-                        hiddenButton = true
-                    }
+                val help = elements.firstOrNull {
+                    it.getAttribute("layout") == "@layout/map_buttons_help"
+                } ?: return@use
+
+                val search = elements.firstOrNull {
+                    it.getAttribute("layout") == "@layout/map_buttons_search_square"
+                }
+                val bookmarks = elements.firstOrNull {
+                    it.getAttribute("layout") == "@layout/map_buttons_bookmarks_square"
+                }
+                val menu = elements.firstOrNull {
+                    it.getAttribute("layout") == "@layout/map_buttons_menu"
+                }
+
+                check(search != null && bookmarks != null && menu != null) {
+                    "Found the Help button in $path, but the Search/Bookmarks/Menu chain is incomplete."
+                }
+
+                help.parentNode.removeChild(help)
+
+                search.setAttributeNS(
+                    APP_NAMESPACE,
+                    "app:layout_constraintStart_toStartOf",
+                    "parent",
+                )
+                search.removeAttributeNS(
+                    APP_NAMESPACE,
+                    "layout_constraintStart_toEndOf",
+                )
+                search.setAttributeNS(
+                    APP_NAMESPACE,
+                    "app:layout_constraintHorizontal_chainStyle",
+                    "packed",
+                )
+
+                menu.setAttributeNS(
+                    APP_NAMESPACE,
+                    "app:layout_constraintStart_toEndOf",
+                    "@+id/btn_bookmarks",
+                )
+
+                patchedLayouts++
             }
         }
 
-        check(hiddenButton) {
-            "Could not find the Organic Maps Help button include in any bottom toolbar layout."
+        check(patchedLayouts > 0) {
+            "Could not find an Organic Maps Help button and complete toolbar chain in any bottom toolbar layout."
         }
     }
 }
