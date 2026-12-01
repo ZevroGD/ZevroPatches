@@ -239,7 +239,7 @@
     },
     {
       "name": "Hide Organic Maps help button",
-      "description": "Hides Help and centers Search, Bookmarks, and Menu as a compact group. Back up Organic Maps data before patching or reinstalling.",
+      "description": "Hides Help and centers Search, Bookmarks, and Menu with even spacing. Back up Organic Maps data before patching or reinstalling.",
       "category": null,
       "default": true,
       "compatiblePackages": [
