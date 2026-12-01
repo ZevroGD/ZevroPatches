@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       release_notes:
-        description: "App-scoped Markdown notes, e.g. * **Organic Maps:** Center the bottom toolbar buttons."
+        description: "One short change in the format App name: what changed (e.g. Organic Maps: Center the bottom toolbar buttons)."
         required: true
         type: string
 
@@ -64,6 +64,7 @@ jobs:
           PY
 
       - name: Prepare app-scoped changelog
+        id: changelog
         shell: bash
         env:
           VERSION: ${{ inputs.version }}
@@ -74,26 +75,29 @@ jobs:
           import datetime
           import os
           import pathlib
-          import re
           import subprocess
 
           version = os.environ["VERSION"]
-          notes = os.environ["RELEASE_NOTES"].strip()
-          if not notes or not re.search(r"(?m)^[*+-]\s+", notes):
-              raise SystemExit("Release notes must contain at least one Markdown bullet.")
+          raw_notes = " ".join(os.environ["RELEASE_NOTES"].split())
+          app, separator, change = raw_notes.partition(":")
+          if not separator or not app.strip() or not change.strip():
+              raise SystemExit("Enter one change as: App name: what changed")
+          notes = f"* **{app.strip()}:** {change.strip()}"
+
           previous = subprocess.check_output(
               ["git", "describe", "--tags", "--abbrev=0"], text=True
           ).strip()
           date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
           repo = os.environ["REPOSITORY"]
-          heading = (
-              f"# [{version}](https://github.com/{repo}/compare/{previous}...v{version}) "
-              f"({date})"
-          )
-          entry = f"{heading}\n\n{notes}\n"
+          heading = f"# [{version}](https://github.com/{repo}/compare/{previous}...v{version}) ({date})"
+          entry = f"{heading}\\n\\n{notes}\\n"
+
           changelog = pathlib.Path("CHANGELOG.md")
           old = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-          changelog.write_text(entry + ("\n" + old.lstrip() if old else ""), encoding="utf-8")
+          changelog.write_text(entry + ("\\n" + old.lstrip() if old else ""), encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"notes={notes}\\n")
           PY
 
       - name: Setup Java
@@ -196,7 +200,7 @@ jobs:
       - name: Update Morphe source metadata
         env:
           VERSION: ${{ inputs.version }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
@@ -231,7 +235,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
             --target "$(git rev-parse HEAD)" \
