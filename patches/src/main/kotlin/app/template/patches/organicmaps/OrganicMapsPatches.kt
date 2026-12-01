@@ -6,17 +6,18 @@ import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
 
 private const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
+private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
 
 /**
  * Removes Help and packs Search, Bookmarks, and Menu into a centered group.
  *
  * The three remaining buttons form a packed horizontal ConstraintLayout chain,
- * constrained to both sides of the parent. This keeps the group centered rather
- * than leaving the buttons spread across the full width of the screen.
+ * constrained to both sides of the parent. End margins on Search and Bookmarks
+ * add consistent gaps while the packed chain keeps the group centered.
  */
 val organicMapsHideHelpButtonPatch = resourcePatch(
     name = "Hide Organic Maps help button",
-    description = "Hides Help and centers Search, Bookmarks, and Menu as a compact group. Back up Organic Maps data before patching or reinstalling.",
+    description = "Hides Help and centers Search, Bookmarks, and Menu with even spacing. Back up Organic Maps data before patching or reinstalling.",
 ) {
     compatibleWith(organicMapsCompatibility)
 
@@ -74,6 +75,14 @@ val organicMapsHideHelpButtonPatch = resourcePatch(
                     "app:layout_constraintStart_toEndOf",
                     "@+id/btn_bookmarks",
                 )
+
+                listOf(search, bookmarks).forEach { button ->
+                    button.setAttributeNS(
+                        ANDROID_NAMESPACE,
+                        "android:layout_marginEnd",
+                        "8dp",
+                    )
+                }
 
                 patchedLayouts++
             }
