@@ -5,7 +5,6 @@ import app.morphe.patcher.patch.loadPatchesFromJar
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -26,20 +25,28 @@ class MppBundleLoaderTest {
             "Expected at least one built .mpp bundle in ${bundleDirectory.absolutePath}",
         )
 
-        // The Morphe Gradle plugin can emit more than one .mpp archive into
-        // the output directory. The loader accepts a set of bundles, so test
-        // all generated archives instead of assuming there is exactly one.
+        // Load every generated archive. A bundle can contain many patches,
+        // including patches for multiple apps.
         val loadedPatches = loadPatchesFromJar(bundleFiles.toSet())
 
-        assertEquals(
-            1,
-            loadedPatches.size,
-            "Morphe's JVM bundle loader must discover exactly one named patch from the generated bundles: ${bundleFiles.joinToString { it.name }}",
+        val expectedPatchNames = setOf(
+            "Linear lesson progress",
+            "Constant speed lesson progress",
+            "Disable Rive lesson progress bar",
+            "Remove leagues",
+            "Block leagues notifications",
+            "Remove video calls",
+            "Remove video call path nodes (experimental)",
+            "Hide video call quests",
         )
 
-        val patch = loadedPatches.single()
-        assertEquals("Duolingo Linear Progress Bar", patch.name)
-        assertNotNull(patch.description)
-        assertIs<BytecodePatch>(patch)
+        assertEquals(
+            expectedPatchNames,
+            loadedPatches.map { it.name }.toSet(),
+            "The Morphe loader must discover every expected patch from the generated bundle(s)",
+        )
+        assertEquals(expectedPatchNames.size, loadedPatches.size, "Unexpected duplicate or missing patches")
+        assertTrue(loadedPatches.all { it is BytecodePatch }, "Every registered patch must be a bytecode patch")
+        loadedPatches.forEach { assertNotNull(it.description, "Patch '${it.name}' must have a description") }
     }
 }
