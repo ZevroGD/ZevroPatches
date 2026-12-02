@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.1.4-dev.4](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.4) (2026-12-02)
+
 ### Acode
 
 - **Storage improvements:** Combines all-files permission and recursive folder deletion into one patch.
