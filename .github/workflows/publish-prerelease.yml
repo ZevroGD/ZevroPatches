@@ -1,6 +1,8 @@
-name: Publish scheduled Morphe pre-release
+name: Publish Morphe dev pre-release
 
 on:
+  push:
+    branches: [dev]
   schedule:
     - cron: "17 */12 * * *"
   workflow_dispatch:
@@ -100,7 +102,7 @@ jobs:
               ["git", "tag", "--list", "v[0-9]*"], text=True
           ).splitlines()
           stable = []
-          betas = []
+          dev_releases = []
           for tag in tags:
               match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
               if match:
