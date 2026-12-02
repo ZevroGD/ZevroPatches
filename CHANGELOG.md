@@ -4,9 +4,12 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
-## [1.1.4-dev.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.1) (2026-12-02)
+### Acode
 
-- **Morphe pre-release delivery:** Publish development builds using Morphe's standard `-dev.N` release channel.
+- **Delete non-empty folders:** Adds recursive deletion support so folders containing files can be removed from Acode's file browser.
+- **All-files access permission:** Declares Android's all-files access permission so Acode can request the broader storage access it needs.
+- **Paste quick-tool:** Adds Paste to the default quick-tools.
+- **Paste into active terminal:** Routes the Paste quick-tool to the active terminal instead of the code editor.
 
 ## [1.1.3-beta.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.3-beta.1) (2026-12-02)
 
