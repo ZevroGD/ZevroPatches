@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Enter numbers only in MAJOR.MINOR.PATCH format (for example, 1.1.4). Increase the last number for fixes, the middle number for new features, or the first number for breaking changes."
+        description: "Stable: MAJOR.MINOR.PATCH on main. Pre-release: MAJOR.MINOR.PATCH-beta.N on dev (for example, 1.2.0-beta.1)."
         required: true
         type: string
       release_notes:
@@ -41,10 +41,17 @@ jobs:
             exit 1
           fi
 
-      - name: Ensure release runs from main
+      - name: Ensure release channel matches branch
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Run releases from the main branch"
+          if [[ "$VERSION" == *-* ]]; then
+            if [ "$GITHUB_REF" != "refs/heads/dev" ]; then
+              echo "::error::Pre-releases must run from the dev branch"
+              exit 1
+            fi
+          elif [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Stable releases must run from the main branch"
             exit 1
           fi
 
@@ -227,9 +234,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add patches-bundle.json patches-list.json CHANGELOG.md
           git commit -m "chore: update Morphe source metadata for v$VERSION"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          BRANCH="$GITHUB_REF_NAME"
+          git fetch origin "$BRANCH"
+          git rebase "origin/$BRANCH"
+          git push origin "HEAD:$BRANCH"
 
       - name: Publish GitHub release
         env:
@@ -237,7 +245,12 @@ jobs:
           VERSION: ${{ inputs.version }}
           RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
+          RELEASE_ARGS=()
+          if [[ "$VERSION" == *-* ]]; then
+            RELEASE_ARGS+=(--prerelease)
+          fi
           gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
             --target "$(git rev-parse HEAD)" \
             --title "Zevro Patches v$VERSION" \
-            --notes "$RELEASE_NOTES"
+            --notes "$RELEASE_NOTES" \
+            "${RELEASE_ARGS[@]}"
