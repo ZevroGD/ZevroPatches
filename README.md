@@ -42,3 +42,17 @@ Enable all three for linear, constant-speed lesson progress. Other progress bars
 | Patch | Description |
 |---|---|
 | Hide Organic Maps help button | Hides Help and centers Search, Bookmarks, and Menu as a compact group. |
+
+### Acode
+
+**Package:** `com.foxdebug.acode`  
+**Currently supported version:** `1.13.5` (stable)
+
+| Patch | Description |
+|---|---|
+| Delete non-empty folders | Recursively deletes folders in Acode's Alpine file provider without following symbolic links. |
+| Declare all-files access | Adds the Android all-files access permission. The special access must still be granted in Android settings. |
+| Make Paste a default quick-tool | Replaces the last default quick-tool slot with Paste. Existing custom layouts are preserved. |
+| Paste into active terminal | Sends the Paste quick-tool to the active terminal and keeps terminal focus. |
+
+Newer Acode nightlies use a different native runtime and are not included until their provider and terminal APIs are verified.
