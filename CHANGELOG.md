@@ -2,11 +2,13 @@
 
 ## Unreleased
 
+<!-- Add new user-visible changes here. The release workflow archives this section. -->
+
+## [1.1.4-dev.7](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.7) (2026-12-02)
+
 ### Acode
 
 - **Permission settings redirect:** Resolves the app-specific All files access settings safely and falls back to the app details page when needed.
-
-<!-- Add new user-visible changes here. The release workflow archives this section. -->
 
 ## [1.1.4-dev.6](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.6) (2026-12-02)
 
