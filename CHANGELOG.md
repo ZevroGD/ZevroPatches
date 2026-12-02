@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### Acode
+
+- **All-files access settings:** Uses Android's accessible system-wide settings page instead of the permission-gated app-specific intent that could crash Acode.
+
 ## [1.1.4-dev.9](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.9) (2026-12-02)
 
 ### Acode
