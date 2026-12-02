@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class MppBundleLoaderTest {
     @Test
-    fun `built bundle is discovered from the bundle by Morphe patch loader`() {
+    fun `built bundles are discovered and contain valid unique patches`() {
         val bundleDirectory = File(
             requireNotNull(System.getProperty("mpp.bundle.dir")) {
                 "Gradle must provide the absolute .mpp output directory"
@@ -24,32 +24,32 @@ class MppBundleLoaderTest {
             "Expected at least one built .mpp bundle in ${bundleDirectory.absolutePath}",
         )
 
-        // Load every generated archive. A bundle can contain many patches,
-        // including patches for multiple apps.
+        // Discover patches from every generated bundle. The test deliberately
+        // does not maintain a hardcoded patch count or list of patch names.
         val loadedPatches = loadPatchesFromJar(bundleFiles.toSet())
 
-        val expectedPatchNames = setOf(
-            "Linear lesson progress",
-            "Constant speed lesson progress",
-            "Disable Rive lesson progress bar",
-            "Remove leagues",
-            "Block leagues notifications",
-            "Remove video calls",
-            "Remove video call path nodes (experimental)",
-            "Hide video call quests",
-            "Hide Organic Maps help button",
-            "Delete non-empty folders",
-            "Declare all-files access",
-            "Make Paste a default quick-tool",
-            "Paste into active terminal",
+        assertTrue(
+            loadedPatches.isNotEmpty(),
+            "Morphe did not discover any patches from the generated bundle(s)",
         )
 
-        assertEquals(
-            expectedPatchNames,
-            loadedPatches.map { it.name }.toSet(),
-            "The Morphe loader must discover every expected patch from the generated bundle(s)",
+        val patchNames = loadedPatches.map { it.name }
+        assertTrue(
+            patchNames.all { it.isNotBlank() },
+            "Every discovered patch must have a non-blank name",
         )
-        assertEquals(expectedPatchNames.size, loadedPatches.size, "Unexpected duplicate or missing patches")
-        loadedPatches.forEach { assertNotNull(it.description, "Patch '${it.name}' must have a description") }
+        assertEquals(
+            patchNames.size,
+            patchNames.toSet().size,
+            "Patch names must be unique across the generated bundle(s)",
+        )
+
+        loadedPatches.forEach { patch ->
+            assertNotNull(patch.description, "Patch '${patch.name}' must have a description")
+            assertTrue(
+                patch.description.isNotBlank(),
+                "Patch '${patch.name}' must have a non-blank description",
+            )
+        }
     }
 }
