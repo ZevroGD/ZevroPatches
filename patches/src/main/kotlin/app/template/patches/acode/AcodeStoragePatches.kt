@@ -127,6 +127,7 @@ val acodeStorageImprovementsPatch = bytecodePatch(
             returnType = "V",
             smali = """
                 sget v0, $buildVersion->SDK_INT:I
+                const/16 v1, 0x1e
                 if-lt v0, v1, :done
                 invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
                 move-result v0
