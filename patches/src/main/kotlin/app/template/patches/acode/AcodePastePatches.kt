@@ -26,7 +26,7 @@ val acodePasteDefaultQuickToolPatch = rawResourcePatch(
         }
 
         val updated = pattern.replace(source) { match ->
-            "${match.groupValues[1]}47]"
+            "quicktoolsItems:[${match.groupValues[1]}47]"
         }
         file.writeText(updated)
     }
