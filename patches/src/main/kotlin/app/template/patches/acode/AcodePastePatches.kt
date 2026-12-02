@@ -1,6 +1,7 @@
 package app.template.patches.acode
 
 import app.morphe.patcher.patch.rawResourcePatch
+import app.morphe.patcher.patch.resourceFile
 
 private const val MAIN_JS = "assets/www/build/main.js"
 
