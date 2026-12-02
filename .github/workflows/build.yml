@@ -2,11 +2,6 @@ name: Build and Release Morphe Patches
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Stable release version on main (for example, 1.2.0). On dev, the beta version is generated automatically."
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -26,8 +21,6 @@ jobs:
       - name: Determine release version
         id: version
         shell: bash
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           git fetch --tags origin
           python3 - <<'PY'
@@ -36,7 +29,6 @@ jobs:
           import subprocess
 
           branch = os.environ["GITHUB_REF_NAME"]
-          requested = os.environ.get("REQUESTED_VERSION", "").strip()
           tags = subprocess.check_output(
               ["git", "tag", "--list", "v[0-9]*"], text=True
           ).splitlines()
