@@ -1,6 +1,8 @@
-name: Publish scheduled Morphe pre-release
+name: Publish Morphe dev pre-release
 
 on:
+  push:
+    branches: [dev]
   schedule:
     - cron: "17 */12 * * *"
   workflow_dispatch:
@@ -85,7 +87,7 @@ jobs:
           mkdir -p "$HOME/.gradle"
           printf 'gpr.user=%s\ngpr.key=%s\n' "$GPR_USER" "$GPR_KEY" >> "$HOME/.gradle/gradle.properties"
 
-      - name: Generate beta version
+      - name: Generate Morphe dev version
         if: steps.changelog.outputs.has_changes == 'true'
         id: version
         shell: bash
@@ -100,19 +102,20 @@ jobs:
               ["git", "tag", "--list", "v[0-9]*"], text=True
           ).splitlines()
           stable = []
-          betas = []
+          dev_releases = []
           for tag in tags:
               match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
               if match:
-                  stable.append((tuple(map(int, match.groups())), tag))
-              beta = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-beta\.(\d+)", tag)
-              if beta:
-                  betas.append((tuple(map(int, beta.groups()[:3])), int(beta.group(4))))
+                  stable.append(tuple(map(int, match.groups())))
+              dev = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-dev\.(\d+)", tag)
+              if dev:
+                  dev_releases.append((tuple(map(int, dev.groups()[:3])), int(dev.group(4))))
 
-          base = max(stable)[0] if stable else (0, 0, 0)
-          existing = [number for version, number in betas if version == base]
+          latest = max(stable) if stable else (0, 0, 0)
+          base = (latest[0], latest[1], latest[2] + 1)
+          existing = [number for version, number in dev_releases if version == base]
           next_number = max(existing, default=0) + 1
-          version = ".".join(map(str, base)) + f"-beta.{next_number}"
+          version = ".".join(map(str, base)) + f"-dev.{next_number}"
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"version={version}\n")
