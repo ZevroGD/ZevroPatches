@@ -1,8 +1,6 @@
 name: Publish Morphe dev pre-release
 
 on:
-  push:
-    branches: [dev]
   schedule:
     - cron: "17 */12 * * *"
   workflow_dispatch:
