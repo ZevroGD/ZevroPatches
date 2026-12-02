@@ -38,6 +38,10 @@ class MppBundleLoaderTest {
             "Remove video call path nodes (experimental)",
             "Hide video call quests",
             "Hide Organic Maps help button",
+            "Delete non-empty folders",
+            "Declare all-files access",
+            "Make Paste a default quick-tool",
+            "Paste into active terminal",
         )
 
         assertEquals(
