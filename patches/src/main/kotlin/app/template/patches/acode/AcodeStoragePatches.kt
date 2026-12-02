@@ -120,12 +120,13 @@ val acodeStorageImprovementsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        val buildVersion = "Landroid/os/Build" + '$' + "Version;"
         mutableClassDefBy(MAIN_ACTIVITY).addMethod(
             name = "requestAllFilesAccessIfNeeded",
             accessFlags = listOf(AccessFlags.PRIVATE),
             returnType = "V",
             smali = """
-                sget v0, Landroid/os/Build${'
+                sget v0, $buildVersion->SDK_INT:I
                 if-lt v0, v1, :done
                 invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
                 move-result v0
