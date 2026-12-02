@@ -135,10 +135,32 @@ val acodeStorageImprovementsPatch = bytecodePatch(
                 new-instance v0, Landroid/content/Intent;
                 const-string v1, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
                 invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-                const-string v1, "package:com.foxdebug.acode"
-                invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+                invoke-virtual {p0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
+                move-result-object v1
+                const-string v2, "package"
+                const/4 v3, 0x0
+                invoke-static {v2, v1, v3}, Landroid/net/Uri;->fromParts(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
                 move-result-object v1
                 invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+                invoke-virtual {p0}, Landroid/app/Activity;->getPackageManager()Landroid/content/pm/PackageManager;
+                move-result-object v2
+                invoke-virtual {v0, v2}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
+                move-result-object v3
+                if-nez v3, :launch
+                new-instance v0, Landroid/content/Intent;
+                const-string v1, "android.settings.APPLICATION_DETAILS_SETTINGS"
+                invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+                invoke-virtual {p0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
+                move-result-object v1
+                const-string v2, "package"
+                const/4 v3, 0x0
+                invoke-static {v2, v1, v3}, Landroid/net/Uri;->fromParts(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+                invoke-virtual {v0, v2}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
+                move-result-object v3
+                if-eqz v3, :done
+                :launch
                 invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
                 :done
                 return-void
