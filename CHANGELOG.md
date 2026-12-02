@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+<!-- Add new user-visible changes here. The release workflow archives this section. -->
+
+## [1.1.4-dev.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.1) (2026-12-02)
+
 - **Morphe pre-release delivery:** Publish development builds using Morphe's standard `-dev.N` release channel.
 
 ## [1.1.3-beta.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.3-beta.1) (2026-12-02)
