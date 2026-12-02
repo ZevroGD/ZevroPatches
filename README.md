@@ -2,6 +2,8 @@
 
 A collection of community-made patches for Android apps, built for [Morphe](https://github.com/MorpheApp).
 
+[Add Zevro Patches to Morphe](https://morphe.software/add-source?github=ZevroGD/ZevroPatches)
+
 ## Supported apps
 
 ### Duolingo
