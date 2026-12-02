@@ -27,11 +27,34 @@ private object AcodeDeleteDocumentFingerprint : Fingerprint(
     ),
 )
 
-private val acodeAllFilesPermissionDependency = resourcePatch() {
+/** Internal dependency: add the permission before the visible storage patch runs. */
+private val acodeAllFilesPermissionDependency = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { manifest ->
+            val root = manifest.documentElement
+            val permissions = root.getElementsByTagName("uses-permission")
+            val alreadyDeclared = (0 until permissions.length).any { index ->
+                val element = permissions.item(index) as? org.w3c.dom.Element
+                element?.getAttributeNS(ANDROID_NAMESPACE, "name") ==
+                    "android.permission.MANAGE_EXTERNAL_STORAGE"
+            }
+
+            if (!alreadyDeclared) {
+                val permission = manifest.createElement("uses-permission")
+                permission.setAttributeNS(
+                    ANDROID_NAMESPACE,
+                    "android:name",
+                    "android.permission.MANAGE_EXTERNAL_STORAGE",
+                )
+                root.insertBefore(permission, root.firstChild)
+            }
+        }
+    }
+}
 
 /**
- * Deletes non-empty directories recursively. Symbolic links are unlinked rather than traversed.
- * This targets the Cordova-based released Acode 1.13.5 provider.
+ * Adds all-files permission and enables recursive folder deletion.
+ * Symbolic links are unlinked rather than traversed.
  */
 val acodeStorageImprovementsPatch = bytecodePatch(
     name = "Acode storage improvements",
@@ -80,33 +103,5 @@ val acodeStorageImprovementsPatch = bytecodePatch(
                 return v0
             """.trimIndent(),
         )
-    }
-}
-
-/**
- * Declares all-files access. Android still requires the user to grant the special access manually.
- */
-    compatibleWith(acodeCompatibility)
-
-    execute {
-        document("AndroidManifest.xml").use { manifest ->
-            val root = manifest.documentElement
-            val permissions = root.getElementsByTagName("uses-permission")
-            val alreadyDeclared = (0 until permissions.length).any { index ->
-                val element = permissions.item(index) as? org.w3c.dom.Element
-                element?.getAttributeNS(ANDROID_NAMESPACE, "name") ==
-                    "android.permission.MANAGE_EXTERNAL_STORAGE"
-            }
-
-            if (!alreadyDeclared) {
-                val permission = manifest.createElement("uses-permission")
-                permission.setAttributeNS(
-                    ANDROID_NAMESPACE,
-                    "android:name",
-                    "android.permission.MANAGE_EXTERNAL_STORAGE",
-                )
-                root.insertBefore(permission, root.firstChild)
-            }
-        }
     }
 }
