@@ -27,7 +27,7 @@ jobs:
         id: version
         shell: bash
         env:
-          REQUESTED_VERSION: ${{ steps.version.outputs.version }}
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           git fetch --tags origin
           python3 - <<'PY'
@@ -206,6 +206,22 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
+        run: |
+          RELEASE_ARGS=()
+          if [[ "$VERSION" == *-* ]]; then
+            RELEASE_ARGS+=(--prerelease)
+          fi
+          gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Zevro Patches v$VERSION" \
+            --notes "$RELEASE_NOTES" \
+            "${RELEASE_ARGS[@]}"
+
       - name: Archive released changelog
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -270,18 +286,4 @@ jobs:
           git rebase "origin/$BRANCH"
           git push origin "HEAD:$BRANCH"
 
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
-        run: |
-          RELEASE_ARGS=()
-          if [[ "$VERSION" == *-* ]]; then
-            RELEASE_ARGS+=(--prerelease)
-          fi
-          gh release create "v$VERSION" "${{ steps.bundle.outputs.file }}#patches-$VERSION.mpp" \
-            --target "$(git rev-parse HEAD)" \
-            --title "Zevro Patches v$VERSION" \
-            --notes "$RELEASE_NOTES" \
-            "${RELEASE_ARGS[@]}"
+
