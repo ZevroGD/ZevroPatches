@@ -16,7 +16,7 @@ val acodePasteDefaultQuickToolPatch = rawResourcePatch(
     compatibleWith(acodeCompatibility)
 
     execute {
-        val file = resourceFile(MAIN_JS, false)
+        val file = resourceFile(MAIN_JS)
         val source = file.readText()
         val pattern = Regex("""quicktoolsItems:\[((?:\d+,){31})31\]""")
         val matches = pattern.findAll(source).toList()
@@ -43,7 +43,7 @@ val acodePasteIntoTerminalPatch = rawResourcePatch(
     compatibleWith(acodeCompatibility)
 
     execute {
-        val file = resourceFile(MAIN_JS, false)
+        val file = resourceFile(MAIN_JS)
         val source = file.readText()
 
         val dispatchPattern = Regex(
