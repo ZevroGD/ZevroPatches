@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-### Acode
-
-- **All-files access settings:** Opens Acode's dedicated All files access settings page on startup when access has not been granted.
-
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
 ## [1.1.4-dev.8](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.8) (2026-12-02)
