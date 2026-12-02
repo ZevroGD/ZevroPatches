@@ -31,11 +31,12 @@ private object AcodeDeleteDocumentFingerprint : Fingerprint(
  * Deletes non-empty directories recursively. Symbolic links are unlinked rather than traversed.
  * This targets the Cordova-based released Acode 1.13.5 provider.
  */
-val acodeRecursiveFolderDeletionPatch = bytecodePatch(
-    name = "Delete non-empty folders",
-    description = "Allows Acode's Alpine file manager to delete non-empty folders recursively without following symbolic links.",
+val acodeStorageImprovementsPatch = bytecodePatch(
+    name = "Acode storage improvements",
+    description = "Adds Android all-files access permission and enables recursive deletion of non-empty folders.",
 ) {
     compatibleWith(acodeCompatibility)
+    dependsOn(acodeAllFilesPermissionDependency)
 
     execute {
         val deleteCall = AcodeDeleteDocumentFingerprint.instructionMatches.single()
@@ -83,10 +84,7 @@ val acodeRecursiveFolderDeletionPatch = bytecodePatch(
 /**
  * Declares all-files access. Android still requires the user to grant the special access manually.
  */
-val acodeManageAllFilesPermissionPatch = resourcePatch(
-    name = "Declare all-files access",
-    description = "Adds the MANAGE_EXTERNAL_STORAGE permission. All-files access must still be enabled in Android settings.",
-) {
+private val acodeAllFilesPermissionDependency = resourcePatch() {
     compatibleWith(acodeCompatibility)
 
     execute {
