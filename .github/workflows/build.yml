@@ -1,4 +1,4 @@
-name: Build and Release Morphe Patches
+name: Publish stable Morphe release (main only)
 
 on:
   workflow_dispatch:
@@ -13,6 +13,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Require main branch
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" != "main" ]]; then
+            echo "::error::This workflow publishes stable releases from main only. For development builds, use 'Publish Morphe dev pre-release' on the dev branch."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
