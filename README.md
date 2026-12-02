@@ -4,6 +4,10 @@ A collection of community-made patches for Android apps, built for [Morphe](http
 
 [Add Zevro Patches to Morphe](https://morphe.software/add-source?github=ZevroGD/ZevroPatches)
 
+For the development bundle, add this remote metadata URL in Morphe instead:
+
+`https://raw.githubusercontent.com/ZevroGD/ZevroPatches/dev/patches-bundle.json`
+
 ## Supported apps
 
 ### Duolingo
