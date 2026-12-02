@@ -2,11 +2,13 @@
 
 ## Unreleased
 
+<!-- Add new user-visible changes here. The release workflow archives this section. -->
+
+## [1.1.4-dev.8](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.8) (2026-12-02)
+
 ### Acode
 
 - **Startup stability:** Removes the automatic settings redirect while retaining the storage permission declaration and recursive folder deletion.
-
-<!-- Add new user-visible changes here. The release workflow archives this section. -->
 
 ## [1.1.4-dev.7](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.7) (2026-12-02)
 

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-02T23:33:47",
-  "description": "### Acode - **Permission settings redirect:** Resolves the app-specific All files access settings safely and falls back to the app details page when needed.",
-  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.1.4-dev.7/patches-1.1.4-dev.7.mpp",
+  "created_at": "2026-12-02T23:42:04",
+  "description": "### Acode - **Startup stability:** Removes the automatic settings redirect while retaining the storage permission declaration and recursive folder deletion.",
+  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.1.4-dev.8/patches-1.1.4-dev.8.mpp",
   "signature_download_url": "",
-  "version": "1.1.4-dev.7"
+  "version": "1.1.4-dev.8"
 }
