@@ -7,10 +7,12 @@ import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.addMethod
 import app.morphe.patcher.util.registersUsed
-import com.android.tools.smali.dexlib2.AccessFlags
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val PROVIDER = "Lcom/foxdebug/acode/rk/exec/terminal/AlpineDocumentProvider;"
+private const val MAIN_ACTIVITY = "Lcom/foxdebug/acode/MainActivity;"
 private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
 
 private object AcodeDeleteDocumentFingerprint : Fingerprint(
@@ -23,6 +25,20 @@ private object AcodeDeleteDocumentFingerprint : Fingerprint(
             definingClass = "Ljava/io/File;",
             name = "delete",
             returnType = "Z",
+        ),
+    ),
+)
+
+private object AcodeMainActivityOnCreateFingerprint : Fingerprint(
+    definingClass = MAIN_ACTIVITY,
+    name = "onCreate",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lorg/apache/cordova/CordovaActivity;",
+            name = "onCreate",
+            returnType = "V",
         ),
     ),
 )
@@ -53,12 +69,12 @@ private val acodeAllFilesPermissionDependency = resourcePatch {
 }
 
 /**
- * Adds all-files permission and enables recursive folder deletion.
- * Symbolic links are unlinked rather than traversed.
+ * Adds all-files permission, opens its app-specific settings page at startup when missing,
+ * and enables recursive folder deletion.
  */
 val acodeStorageImprovementsPatch = bytecodePatch(
     name = "Acode storage improvements",
-    description = "Adds Android all-files access permission and enables recursive deletion of non-empty folders.",
+    description = "Opens Acode's All files access settings on startup when permission is missing, and enables recursive folder deletion.",
 ) {
     compatibleWith(acodeCompatibility)
     dependsOn(acodeAllFilesPermissionDependency)
@@ -102,6 +118,36 @@ val acodeStorageImprovementsPatch = bytecodePatch(
                 move-result v0
                 return v0
             """.trimIndent(),
+        )
+
+        mutableClassDefBy(MAIN_ACTIVITY).addMethod(
+            name = "requestAllFilesAccessIfNeeded",
+            accessFlags = listOf(AccessFlags.PRIVATE),
+            returnType = "V",
+            smali = """
+                sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+                const/16 v1, 0x1e
+                if-lt v0, v1, :done
+                invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
+                move-result v0
+                if-nez v0, :done
+                new-instance v0, Landroid/content/Intent;
+                const-string v1, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
+                invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+                const-string v1, "package:com.foxdebug.acode"
+                invoke-static {v1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+                move-result-object v1
+                invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+                invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+                :done
+                return-void
+            """.trimIndent(),
+        )
+
+        val superOnCreate = AcodeMainActivityOnCreateFingerprint.instructionMatches.single()
+        AcodeMainActivityOnCreateFingerprint.method.addInstructions(
+            superOnCreate.index + 1,
+            "invoke-direct { p0 }, $MAIN_ACTIVITY->requestAllFilesAccessIfNeeded()V",
         )
     }
 }
