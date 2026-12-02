@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Stable: MAJOR.MINOR.PATCH on main. Pre-release: MAJOR.MINOR.PATCH-beta.N on dev (for example, 1.2.0-beta.1)."
+        description: "Stable release version in MAJOR.MINOR.PATCH format (for example, 1.2.0)."
         required: true
         type: string
       release_notes:
-        description: "Write: App name: what changed and how it affects users. Be specific about the behaviour improved or fixed, not just the patch title."
+        description: "Release notes in the format App name: describe the user-visible change and its effect. Example: Acode: folders can now be deleted even when they contain files."
         required: true
         type: string
 
