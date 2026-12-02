@@ -65,11 +65,9 @@ jobs:
               b"app/template/patches/duolingo/DuolingoQuestPatchesKt",
               b"getDuolingoHideVideoCallQuestsPatch",
               b"app/template/patches/acode/AcodeStoragePatchesKt",
-              b"getAcodeRecursiveFolderDeletionPatch",
-              b"getAcodeManageAllFilesPermissionPatch",
+              b"getAcodeStorageImprovementsPatch",
               b"app/template/patches/acode/AcodePastePatchesKt",
               b"getAcodePasteDefaultQuickToolPatch",
-              b"getAcodePasteIntoTerminalPatch",
           ]
 
           with zipfile.ZipFile(bundle) as archive:
@@ -87,7 +85,7 @@ jobs:
               missing_symbols = [symbol.decode("ascii") for symbol in expected_symbols if symbol not in dex]
               if missing_symbols:
                   raise SystemExit(
-                      "Expected progress patch symbols were not found in classes.dex: "
+                      "Expected patch symbols were not found in classes.dex: "
                       + ", ".join(missing_symbols)
                   )
 
