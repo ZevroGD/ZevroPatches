@@ -255,6 +255,114 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Delete non-empty folders",
+      "description": "Recursively deletes folder contents in Acode's Alpine document provider. Symbolic links are unlinked, not followed.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "com.foxdebug.acode",
+          "name": "Acode",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": "Stable Cordova-based release; newer post-Cordova builds are not included yet."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Declare all-files access",
+      "description": "Adds MANAGE_EXTERNAL_STORAGE to the manifest. Android still requires the user to grant All files access in settings.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "com.foxdebug.acode",
+          "name": "Acode",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": "Stable Cordova-based release; newer post-Cordova builds are not included yet."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Make Paste a default quick-tool",
+      "description": "Replaces the last default quick-tool slot with Paste. Existing customized quick-tool layouts are unchanged.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "com.foxdebug.acode",
+          "name": "Acode",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": "Stable Cordova-based release; newer post-Cordova builds are not included yet."
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Paste into active terminal",
+      "description": "Routes the Paste quick-tool to the visible terminal and restores terminal focus instead of pasting into the code editor.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "com.foxdebug.acode",
+          "name": "Acode",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": "Stable Cordova-based release; newer post-Cordova builds are not included yet."
+            }
+          ]
+        }
+      ],
+      "options": []
     }
   ]
 }
