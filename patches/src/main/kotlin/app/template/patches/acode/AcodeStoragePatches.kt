@@ -56,7 +56,7 @@ private val acodeAllFilesPermissionDependency = resourcePatch {
 /** Adds the all-files permission and enables recursive folder deletion. */
 val acodeStorageImprovementsPatch = bytecodePatch(
     name = "Acode storage improvements",
-    description = "Opens Acode's All files access settings on startup when permission is missing, and enables recursive folder deletion.",
+    description = "Declares All files access permission and enables recursive folder deletion.",
 ) {
     compatibleWith(acodeCompatibility)
     dependsOn(acodeAllFilesPermissionDependency)
