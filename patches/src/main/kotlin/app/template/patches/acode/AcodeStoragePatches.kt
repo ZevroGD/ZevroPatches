@@ -69,12 +69,12 @@ private val acodeAllFilesPermissionDependency = resourcePatch {
 }
 
 /**
- * Declares all-files access, opens its app-specific settings page at startup when missing,
- * and enables recursive folder deletion.
+ * Declares all-files access, opens Android's all-files access settings page at startup
+ * when missing, and enables recursive folder deletion.
  */
 val acodeStorageImprovementsPatch = bytecodePatch(
     name = "Acode storage improvements",
-    description = "Opens Acode's All files access settings on startup when permission is missing, and enables recursive folder deletion.",
+    description = "Opens Android's All files access settings on startup when permission is missing, and enables recursive folder deletion.",
 ) {
     compatibleWith(acodeCompatibility)
     dependsOn(acodeAllFilesPermissionDependency)
@@ -135,16 +135,13 @@ val acodeStorageImprovementsPatch = bytecodePatch(
                 move-result v0
                 if-nez v0, :done
 
+                # The app-specific action is permission-gated by Android and can throw
+                # SecurityException before the user has granted this special access.
+                # Use the public all-apps settings page instead; it does not require
+                # MANAGE_EXTERNAL_STORAGE to already be granted.
                 new-instance v0, Landroid/content/Intent;
-                const-string v1, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
+                const-string v1, "android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION"
                 invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-                invoke-virtual {p0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
-                move-result-object v1
-                const-string v2, "package"
-                const/4 v3, 0x0
-                invoke-static {v2, v1, v3}, Landroid/net/Uri;->fromParts(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
-                move-result-object v1
-                invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
 
                 invoke-virtual {p0}, Landroid/app/Activity;->getPackageManager()Landroid/content/pm/PackageManager;
                 move-result-object v2
