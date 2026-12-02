@@ -27,6 +27,8 @@ private object AcodeDeleteDocumentFingerprint : Fingerprint(
     ),
 )
 
+private val acodeAllFilesPermissionDependency = resourcePatch() {
+
 /**
  * Deletes non-empty directories recursively. Symbolic links are unlinked rather than traversed.
  * This targets the Cordova-based released Acode 1.13.5 provider.
@@ -84,7 +86,6 @@ val acodeStorageImprovementsPatch = bytecodePatch(
 /**
  * Declares all-files access. Android still requires the user to grant the special access manually.
  */
-private val acodeAllFilesPermissionDependency = resourcePatch() {
     compatibleWith(acodeCompatibility)
 
     execute {
