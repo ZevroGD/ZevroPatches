@@ -5,14 +5,10 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patcher.util.addMethod
-import app.morphe.patcher.util.registersUsed
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val PROVIDER = "Lcom/foxdebug/acode/rk/exec/terminal/AlpineDocumentProvider;"
-private const val MAIN_ACTIVITY = "Lcom/foxdebug/acode/MainActivity;"
 private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
 
 private object AcodeDeleteDocumentFingerprint : Fingerprint(
@@ -29,19 +25,6 @@ private object AcodeDeleteDocumentFingerprint : Fingerprint(
     ),
 )
 
-private object AcodeMainActivityOnCreateFingerprint : Fingerprint(
-    definingClass = MAIN_ACTIVITY,
-    name = "onCreate",
-    returnType = "V",
-    parameters = listOf("Landroid/os/Bundle;"),
-    filters = listOf(
-        methodCall(
-            definingClass = "Lorg/apache/cordova/CordovaActivity;",
-            name = "onCreate",
-            returnType = "V",
-        ),
-    ),
-)
 
 /** Internal dependency: add the permission before the visible storage patch runs. */
 private val acodeAllFilesPermissionDependency = resourcePatch {
@@ -68,10 +51,7 @@ private val acodeAllFilesPermissionDependency = resourcePatch {
     }
 }
 
-/**
- * Declares all-files access, opens its app-specific settings page at startup when missing,
- * and enables recursive folder deletion.
- */
+/** Adds the all-files permission and enables recursive folder deletion. */
 val acodeStorageImprovementsPatch = bytecodePatch(
     name = "Acode storage improvements",
     description = "Opens Acode's All files access settings on startup when permission is missing, and enables recursive folder deletion.",
@@ -120,59 +100,6 @@ val acodeStorageImprovementsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        val buildVersion = "Landroid/os/Build" + '$' + "Version;"
-        mutableClassDefBy(MAIN_ACTIVITY).addMethod(
-            name = "requestAllFilesAccessIfNeeded",
-            accessFlags = listOf(AccessFlags.PRIVATE),
-            returnType = "V",
-            smali = """
-                sget v0, $buildVersion->SDK_INT:I
-                const/16 v1, 0x1e
-                if-lt v0, v1, :done
-                invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
-                move-result v0
-                if-nez v0, :done
-                new-instance v0, Landroid/content/Intent;
-                const-string v1, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION"
-                invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-                invoke-virtual {p0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
-                move-result-object v1
-                const-string v2, "package"
-                const/4 v3, 0x0
-                invoke-static {v2, v1, v3}, Landroid/net/Uri;->fromParts(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
-                move-result-object v1
-                invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
-                invoke-virtual {p0}, Landroid/app/Activity;->getPackageManager()Landroid/content/pm/PackageManager;
-                move-result-object v2
-                invoke-virtual {v0, v2}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
-                move-result-object v3
-                if-nez v3, :launch
-                new-instance v0, Landroid/content/Intent;
-                const-string v1, "android.settings.APPLICATION_DETAILS_SETTINGS"
-                invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-                invoke-virtual {p0}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
-                move-result-object v1
-                const-string v2, "package"
-                const/4 v3, 0x0
-                invoke-static {v2, v1, v3}, Landroid/net/Uri;->fromParts(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/net/Uri;
-                move-result-object v1
-                invoke-virtual {v0, v1}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
-                invoke-virtual {p0}, Landroid/app/Activity;->getPackageManager()Landroid/content/pm/PackageManager;
-                move-result-object v2
-                invoke-virtual {v0, v2}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
-                move-result-object v3
-                if-eqz v3, :done
-                :launch
-                invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
-                :done
-                return-void
-            """.trimIndent(),
-        )
 
-        val superOnCreate = AcodeMainActivityOnCreateFingerprint.instructionMatches.single()
-        AcodeMainActivityOnCreateFingerprint.method.addInstructions(
-            superOnCreate.index + 1,
-            "invoke-direct { p0 }, $MAIN_ACTIVITY->requestAllFilesAccessIfNeeded()V",
-        )
     }
 }
