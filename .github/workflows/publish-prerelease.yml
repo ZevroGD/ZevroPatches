@@ -104,10 +104,10 @@ jobs:
           stable = []
           dev_releases = []
           for tag in tags:
-              match = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)", tag)
+              match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
               if match:
                   stable.append(tuple(map(int, match.groups())))
-              dev = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)-dev\\.(\\d+)", tag)
+              dev = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-dev\.(\d+)", tag)
               if dev:
                   dev_releases.append((tuple(map(int, dev.groups()[:3])), int(dev.group(4))))
 
