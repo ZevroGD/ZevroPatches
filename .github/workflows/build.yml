@@ -128,7 +128,7 @@ jobs:
 
       - name: Build patches
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew -Pversion="$VERSION" :patches:buildAndroid --no-daemon --no-configuration-cache
 
@@ -136,7 +136,7 @@ jobs:
         id: bundle
         shell: bash
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           shopt -s nullglob
           files=(patches/build/libs/*.mpp)
@@ -235,12 +235,13 @@ jobs:
 
       - name: Update Morphe source metadata
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
           version = os.environ["VERSION"]
-          notes = os.environ["RELEASE_NOTES"].strip()
+          release_notes = os.environ["RELEASE_NOTES"].strip()
           path = "patches-bundle.json"
           data = {
               "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
@@ -272,7 +273,7 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
           RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           RELEASE_ARGS=()
