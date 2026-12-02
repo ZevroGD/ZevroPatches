@@ -39,7 +39,7 @@ val acodeRecursiveFolderDeletionPatch = bytecodePatch(
 
     execute {
         val deleteCall = AcodeDeleteDocumentFingerprint.instructionMatches.single()
-        val fileRegister = deleteCall.registersUsed.single()
+        val fileRegister = deleteCall.instruction.registersUsed.single()
 
         AcodeDeleteDocumentFingerprint.method.replaceInstruction(
             deleteCall.index,
