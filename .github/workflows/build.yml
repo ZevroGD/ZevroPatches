@@ -44,10 +44,10 @@ jobs:
           stable = []
           betas = []
           for tag in tags:
-              match = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)", tag)
+              match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
               if match:
                   stable.append(tuple(map(int, match.groups())))
-              beta = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)-beta\\.(\\d+)", tag)
+              beta = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-beta\.(\d+)", tag)
               if beta:
                   betas.append((tuple(map(int, beta.groups()[:3])), int(beta.group(4))))
 
@@ -58,7 +58,7 @@ jobs:
           elif branch == "main":
               if not requested:
                   raise SystemExit("A stable version is required when running from main.")
-              if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", requested):
+              if not re.fullmatch(r"\d+\.\d+\.\d+", requested):
                   raise SystemExit("Stable versions must use MAJOR.MINOR.PATCH, for example 1.2.0.")
               version = requested
           else:
@@ -67,7 +67,7 @@ jobs:
           if f"v{version}" in tags:
               raise SystemExit(f"Tag v{version} already exists.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"version={version}\\n")
+              out.write(f"version={version}\n")
           print(f"Release version: {version}")
           PY
 
@@ -82,18 +82,18 @@ jobs:
 
           path = pathlib.Path("CHANGELOG.md")
           text = path.read_text(encoding="utf-8")
-          match = re.search(r"(?ms)^## Unreleased\\s*\\n(.*?)(?=^##? \\[|\\Z)", text)
+          match = re.search(r"(?ms)^## Unreleased\s*\n(.*?)(?=^##? \[|\Z)", text)
           if not match:
               raise SystemExit("CHANGELOG.md must contain an ## Unreleased section.")
 
           body = re.sub(r"(?s)<!--.*?-->", "", match.group(1)).strip()
-          if not re.search(r"(?m)^\\s*[-*]\\s+\\S", body):
+          if not re.search(r"(?m)^\s*[-*]\s+\S", body):
               raise SystemExit("The Unreleased section has no user-visible changelog entries.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("notes<<CHANGELOG_EOF\\n")
-              out.write(body + "\\n")
-              out.write("CHANGELOG_EOF\\n")
+              out.write("notes<<CHANGELOG_EOF\n")
+              out.write(body + "\n")
+              out.write("CHANGELOG_EOF\n")
           PY
 
       - name: Set patch catalog version before build
@@ -142,7 +142,7 @@ jobs:
           files=(patches/build/libs/*.mpp)
           if [ "${#files[@]}" -ne 1 ]; then
             echo "::error::Expected exactly one .mpp file, found ${#files[@]}"
-            printf '%s\\n' "${files[@]}"
+            printf '%s\n' "${files[@]}"
             exit 1
           fi
           python3 - "${files[0]}" "$VERSION" <<'PY'
@@ -220,16 +220,16 @@ jobs:
 
           path = pathlib.Path("CHANGELOG.md")
           text = path.read_text(encoding="utf-8")
-          match = re.search(r"(?ms)^## Unreleased\\s*\\n(.*?)(?=^##? \\[|\\Z)", text)
+          match = re.search(r"(?ms)^## Unreleased\s*\n(.*?)(?=^##? \[|\Z)", text)
           if not match:
               raise SystemExit("Could not find the Unreleased changelog section.")
           version = os.environ["VERSION"]
           date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
           repo = os.environ["REPOSITORY"]
           heading = f"## [{version}](https://github.com/{repo}/releases/tag/v{version}) ({date})"
-          archived = heading + "\\n\\n" + os.environ["NOTES"].strip() + "\\n"
-          replacement = "## Unreleased\\n\\n<!-- Add user-visible changes here. The release workflow archives this section. -->\\n"
-          updated = text[:match.start()] + replacement + "\\n" + archived + "\\n" + text[match.end():].lstrip("\\n")
+          archived = heading + "\n\n" + os.environ["NOTES"].strip() + "\n"
+          replacement = "## Unreleased\n\n<!-- Add user-visible changes here. The release workflow archives this section. -->\n"
+          updated = text[:match.start()] + replacement + "\n" + archived + "\n" + text[match.end():].lstrip("\n")
           path.write_text(updated, encoding="utf-8")
           PY
 
