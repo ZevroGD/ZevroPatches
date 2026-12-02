@@ -118,6 +118,7 @@ jobs:
               out.write(f"version={version}\n")
           print(f"Publishing v{version}")
           PY
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set catalog version
         if: steps.changelog.outputs.has_changes == 'true'
@@ -183,7 +184,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           NOTES: ${{ steps.changelog.outputs.notes }}
           BUNDLE: ${{ steps.bundle.outputs.file }}
-          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
         run: |
           gh release create "v$VERSION" "$BUNDLE#patches-$VERSION.mpp" \
             --target "$SOURCE_SHA" \
@@ -217,11 +218,6 @@ jobs:
           if not match:
               raise SystemExit("Could not locate Unreleased section after publishing")
 
-          previous = subprocess_previous_tag = os.environ.get("PREVIOUS_TAG", "")
-          if not previous:
-              import subprocess
-              tags = subprocess.check_output(["git", "tag", "--list", "v[0-9]*"], text=True).splitlines()
-              previous = next((tag for tag in sorted(tags, reverse=True) if tag != f"v{version}"), "HEAD")
           heading = f"## [{version}](https://github.com/{repo}/releases/tag/v{version}) ({date})"
           archived = heading + "\n\n" + notes + "\n"
           replacement = "## Unreleased\n\n<!-- Add new user-visible changes here. The release workflow archives this section. -->\n"
