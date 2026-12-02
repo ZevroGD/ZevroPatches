@@ -4,12 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Stable: MAJOR.MINOR.PATCH on main. Pre-release: MAJOR.MINOR.PATCH-beta.N on dev (for example, 1.2.0-beta.1)."
-        required: true
-        type: string
-      release_notes:
-        description: "Write: App name: what changed and how it affects users. Be specific about the behaviour improved or fixed, not just the patch title."
-        required: true
+        description: "Stable release version on main (for example, 1.2.0). On dev, the beta version is generated automatically."
+        required: false
         type: string
 
 permissions:
@@ -27,37 +23,82 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate release version
+      - name: Determine release version
+        id: version
         shell: bash
         env:
-          VERSION: ${{ inputs.version }}
+          REQUESTED_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Version must be semantic, for example 1.0.0"
-            exit 1
-          fi
-          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
-            echo "::error::Tag v$VERSION already exists"
-            exit 1
-          fi
+          git fetch --tags origin
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
 
-      - name: Ensure release channel matches branch
-        env:
-          VERSION: ${{ inputs.version }}
+          branch = os.environ["GITHUB_REF_NAME"]
+          requested = os.environ.get("REQUESTED_VERSION", "").strip()
+          tags = subprocess.check_output(
+              ["git", "tag", "--list", "v[0-9]*"], text=True
+          ).splitlines()
+
+          stable = []
+          betas = []
+          for tag in tags:
+              match = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)", tag)
+              if match:
+                  stable.append(tuple(map(int, match.groups())))
+              beta = re.fullmatch(r"v(\\d+)\\.(\\d+)\\.(\\d+)-beta\\.(\\d+)", tag)
+              if beta:
+                  betas.append((tuple(map(int, beta.groups()[:3])), int(beta.group(4))))
+
+          if branch == "dev":
+              base = max(stable) if stable else (0, 0, 0)
+              existing = [number for version, number in betas if version == base]
+              version = ".".join(map(str, base)) + f"-beta.{max(existing, default=0) + 1}"
+          elif branch == "main":
+              if not requested:
+                  raise SystemExit("A stable version is required when running from main.")
+              if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", requested):
+                  raise SystemExit("Stable versions must use MAJOR.MINOR.PATCH, for example 1.2.0.")
+              version = requested
+          else:
+              raise SystemExit(f"Unsupported release branch: {branch}")
+
+          if f"v{version}" in tags:
+              raise SystemExit(f"Tag v{version} already exists.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\\n")
+          print(f"Release version: {version}")
+          PY
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        shell: bash
         run: |
-          if [[ "$VERSION" == *-* ]]; then
-            if [ "$GITHUB_REF" != "refs/heads/dev" ]; then
-              echo "::error::Pre-releases must run from the dev branch"
-              exit 1
-            fi
-          elif [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Stable releases must run from the main branch"
-            exit 1
-          fi
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          path = pathlib.Path("CHANGELOG.md")
+          text = path.read_text(encoding="utf-8")
+          match = re.search(r"(?ms)^## Unreleased\\s*\\n(.*?)(?=^##? \\[|\\Z)", text)
+          if not match:
+              raise SystemExit("CHANGELOG.md must contain an ## Unreleased section.")
+
+          body = re.sub(r"(?s)<!--.*?-->", "", match.group(1)).strip()
+          if not re.search(r"(?m)^\\s*[-*]\\s+\\S", body):
+              raise SystemExit("The Unreleased section has no user-visible changelog entries.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("notes<<CHANGELOG_EOF\\n")
+              out.write(body + "\\n")
+              out.write("CHANGELOG_EOF\\n")
+          PY
 
       - name: Set patch catalog version before build
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -68,43 +109,6 @@ jobs:
           with open(path, "w", encoding="utf-8") as f:
               json.dump(catalog, f, indent=2)
               f.write("\n")
-          PY
-
-      - name: Prepare app-scoped changelog
-        id: changelog
-        shell: bash
-        env:
-          VERSION: ${{ inputs.version }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          python3 - <<'PY'
-          import datetime
-          import os
-          import pathlib
-          import subprocess
-
-          version = os.environ["VERSION"]
-          raw_notes = " ".join(os.environ["RELEASE_NOTES"].split())
-          app, separator, change = raw_notes.partition(":")
-          if not separator or not app.strip() or not change.strip():
-              raise SystemExit("Enter the affected app and describe what changed, separated by a colon.")
-          notes = f"* **{app.strip()}:** {change.strip()}"
-
-          previous = subprocess.check_output(
-              ["git", "describe", "--tags", "--abbrev=0"], text=True
-          ).strip()
-          date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-          repo = os.environ["REPOSITORY"]
-          heading = f"# [{version}](https://github.com/{repo}/compare/{previous}...v{version}) ({date})"
-          entry = f"{heading}\n\n{notes}\n"
-
-          changelog = pathlib.Path("CHANGELOG.md")
-          old = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-          changelog.write_text(entry + ("\n" + old.lstrip() if old else ""), encoding="utf-8")
-
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"notes={notes}\n")
           PY
 
       - name: Setup Java
@@ -202,15 +206,41 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Archive released changelog
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES: ${{ steps.changelog.outputs.notes }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import os
+          import pathlib
+          import re
+
+          path = pathlib.Path("CHANGELOG.md")
+          text = path.read_text(encoding="utf-8")
+          match = re.search(r"(?ms)^## Unreleased\\s*\\n(.*?)(?=^##? \\[|\\Z)", text)
+          if not match:
+              raise SystemExit("Could not find the Unreleased changelog section.")
+          version = os.environ["VERSION"]
+          date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+          repo = os.environ["REPOSITORY"]
+          heading = f"## [{version}](https://github.com/{repo}/releases/tag/v{version}) ({date})"
+          archived = heading + "\\n\\n" + os.environ["NOTES"].strip() + "\\n"
+          replacement = "## Unreleased\\n\\n<!-- Add user-visible changes here. The release workflow archives this section. -->\\n"
+          updated = text[:match.start()] + replacement + "\\n" + archived + "\\n" + text[match.end():].lstrip("\\n")
+          path.write_text(updated, encoding="utf-8")
+          PY
+
       - name: Update Morphe source metadata
         env:
           VERSION: ${{ inputs.version }}
-          RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
           version = os.environ["VERSION"]
-          release_notes = os.environ["RELEASE_NOTES"].strip()
+          notes = os.environ["RELEASE_NOTES"].strip()
           path = "patches-bundle.json"
           data = {
               "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
