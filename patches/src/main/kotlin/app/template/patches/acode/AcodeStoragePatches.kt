@@ -5,6 +5,8 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.util.addMethod
+import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import com.android.tools.smali.dexlib2.AccessFlags
 
