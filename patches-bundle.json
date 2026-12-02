@@ -1,6 +1,6 @@
 {
   "created_at": "2026-12-02T19:20:43",
-  "description": "<!-- Add new user-visible changes here. The release workflow archives this section. --> ### Acode - **Delete non-empty folders:** Adds recursive deletion support so folders containing files can be removed from Acode's file browser. - **All-files access permission:** Declares Android's all-files access permission so Acode can request the broader storage access it needs. - **Paste quick-tool:** Adds Paste to the default quick-tools. - **Paste into active terminal:** Routes the Paste quick-tool to the active terminal instead of the code editor.",
+  "description": "### Acode\n\n- **Delete non-empty folders:** Adds recursive deletion support so folders containing files can be removed from Acode's file browser.\n- **All-files access permission:** Declares Android's all-files access permission so Acode can request the broader storage access it needs.\n- **Paste quick-tool:** Adds Paste to the default quick-tools.\n- **Paste into active terminal:** Routes the Paste quick-tool to the active terminal instead of the code editor.",
   "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.1.4-dev.2/patches-1.1.4-dev.2.mpp",
   "signature_download_url": "",
   "version": "1.1.4-dev.2"
