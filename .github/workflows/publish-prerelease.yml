@@ -64,14 +64,7 @@ jobs:
               out.write("CHANGELOG_EOF\n")
           PY
 
-      - name: Stop when there are no changes
-        if: steps.changelog.outputs.has_changes != 'true'
-        run: |
-          echo "No changelog entries to publish."
-          exit 0
-
       - name: Set up Java
-        if: steps.changelog.outputs.has_changes == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -79,7 +72,6 @@ jobs:
           cache: gradle
 
       - name: Configure Gradle credentials
-        if: steps.changelog.outputs.has_changes == 'true'
         env:
           GPR_USER: ${{ github.actor }}
           GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
@@ -88,7 +80,6 @@ jobs:
           printf 'gpr.user=%s\ngpr.key=%s\n' "$GPR_USER" "$GPR_KEY" >> "$HOME/.gradle/gradle.properties"
 
       - name: Generate Morphe dev version
-        if: steps.changelog.outputs.has_changes == 'true'
         id: version
         shell: bash
         run: |
@@ -124,7 +115,6 @@ jobs:
           echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set catalog version
-        if: steps.changelog.outputs.has_changes == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -140,14 +130,12 @@ jobs:
           PY
 
       - name: Build patch bundle
-        if: steps.changelog.outputs.has_changes == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
         run: ./gradlew -Pversion="$VERSION" :patches:buildAndroid --no-daemon --no-configuration-cache
 
       - name: Verify bundle
-        if: steps.changelog.outputs.has_changes == 'true'
         id: bundle
         shell: bash
         env:
@@ -177,7 +165,6 @@ jobs:
           echo "file=${files[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Test bundle with Morphe JVM patch loader
-        if: steps.changelog.outputs.has_changes == 'true'
         run: ./gradlew :patches:test --no-daemon --no-configuration-cache --stacktrace
 
       - name: Publish GitHub pre-release
