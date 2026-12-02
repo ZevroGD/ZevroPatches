@@ -4,7 +4,6 @@ import app.morphe.patcher.patch.loadPatchesFromJar
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MppBundleLoaderTest {
@@ -33,7 +32,7 @@ class MppBundleLoaderTest {
             "Morphe did not discover any patches from the generated bundle(s)",
         )
 
-        val patchNames = loadedPatches.map { it.name }
+        val patchNames = loadedPatches.map { it.name.orEmpty() }
         assertTrue(
             patchNames.all { it.isNotBlank() },
             "Every discovered patch must have a non-blank name",
@@ -45,9 +44,9 @@ class MppBundleLoaderTest {
         )
 
         loadedPatches.forEach { patch ->
-            assertNotNull(patch.description, "Patch '${patch.name}' must have a description")
+            val description = patch.description
             assertTrue(
-                patch.description.isNotBlank(),
+                !description.isNullOrBlank(),
                 "Patch '${patch.name}' must have a non-blank description",
             )
         }
