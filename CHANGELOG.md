@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.1.4-dev.6](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.6) (2026-12-02)
+
 ### Acode
 
 - **All-files access on startup:** Opens Acode's app-specific All files access settings when the permission is missing.
