@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.1.4-dev.3](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.3) (2026-12-02)
+
 ### Acode
 
 - **Fix Paste quick-tools:** Read the existing JavaScript asset through Morphe Patcher so both Paste patches can access `main.js`.
