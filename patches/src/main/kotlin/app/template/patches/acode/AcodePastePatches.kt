@@ -79,10 +79,10 @@ val acodePasteIntoTerminalPatch = rawResourcePatch(
             };
         """.trimIndent()
 
-        val updated = dispatchPattern.replace(source) { match ->
+        val updated = hook + dispatchPattern.replace(source) { match ->
             val command = match.groupValues[1]
             match.value + "if($command===\"paste\"&&globalThis.__zevroPasteToActiveTerminal())return!0;"
-        } + hook
+        }
 
         file.writeText(updated)
     }
