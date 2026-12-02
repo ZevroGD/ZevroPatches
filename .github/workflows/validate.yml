@@ -2,9 +2,9 @@ name: Validate Morphe Patch Bundle
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -64,6 +64,12 @@ jobs:
               b"getDuolingoRemoveVideoCallPathNodesPatch",
               b"app/template/patches/duolingo/DuolingoQuestPatchesKt",
               b"getDuolingoHideVideoCallQuestsPatch",
+              b"app/template/patches/acode/AcodeStoragePatchesKt",
+              b"getAcodeRecursiveFolderDeletionPatch",
+              b"getAcodeManageAllFilesPermissionPatch",
+              b"app/template/patches/acode/AcodePastePatchesKt",
+              b"getAcodePasteDefaultQuickToolPatch",
+              b"getAcodePasteIntoTerminalPatch",
           ]
 
           with zipfile.ZipFile(bundle) as archive:
