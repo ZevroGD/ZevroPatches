@@ -29,3 +29,10 @@ Do not create release-version headings, move entries out of `Unreleased`, or cle
 - `dev` is the pre-release channel. Its scheduled workflow reads `CHANGELOG.md`, builds and tests the bundle, and publishes a beta when `Unreleased` contains entries.
 - `main` is the stable channel. Stable releases are published separately.
 - A successful beta publication archives the exact `Unreleased` notes under its generated version and clears the section for the next cycle.
+
+## Morphe pre-release visibility
+
+- Morphe's **Pre-release patches** setting controls whether pre-release bundles are included in the patch list for that source.
+- When the setting is enabled, Morphe can show patches from the latest pre-release bundle alongside stable patches. When it is disabled, those pre-release-only patches disappear from the list; this is expected filtering, not a failed upload or deletion.
+- In the current catalog, the stable list contains 9 patches and the dev pre-release adds 4 Acode patches, so the visible count changes from 13 to 9 when pre-releases are disabled. Treat these counts as current catalog details, not permanent constants.
+- When investigating missing patches, check the source's **Pre-release patches** setting before changing release workflows, bundle metadata, or the website index. Refreshing the list cannot make pre-release patches appear while the setting is disabled.
