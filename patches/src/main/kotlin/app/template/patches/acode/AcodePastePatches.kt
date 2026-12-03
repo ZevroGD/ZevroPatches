@@ -31,13 +31,18 @@ val acodePasteQuickToolPatch = rawResourcePatch(
 
         // Existing installs persist quicktoolsItems in settings.json. Move only
         // the exact stock layout; custom arrangements are left untouched.
-        val settingsAssignment = Regex("""this\.value\s*=\s*structuredClone\(settings\)""")
+        // The release bundle minifies the local variable name used for the
+        // loaded settings object, so match the assignment shape rather than
+        // assuming that the variable is still named "settings". Inject after
+        // every structured-clone assignment to this.value; this covers both
+        // initial defaults and persisted settings without touching custom rows.
+        val settingsAssignment = Regex("""this\\.value\\s*=\\s*structuredClone\\([^)]*\\)""")
         val settingsMatches = settingsAssignment.findAll(source).toList()
-        check(settingsMatches.size == 1) {
-            "Expected one Acode settings-load assignment in main.js, found ${settingsMatches.size}."
+        check(settingsMatches.isNotEmpty()) {
+            "Expected at least one Acode settings assignment in main.js, found 0."
         }
-        val migrate = """if(Array.isArray(settings.quicktoolsItems)&&settings.quicktoolsItems.length===32&&settings.quicktoolsItems.slice(0,31).join(",")==="2,1,5,3,4,18,6,7,8,9,10,11,12,13,14,15,0,33,21,20,16,19,17,23,24,25,26,27,28,29,30"&&settings.quicktoolsItems[31]===31)settings.quicktoolsItems[31]=47;"""
-        source = settingsAssignment.replace(source) { migrate + it.value }
+        val migrate = """if(Array.isArray(this.value.quicktoolsItems)&&this.value.quicktoolsItems.length===32&&this.value.quicktoolsItems.slice(0,31).join(",")==="2,1,5,3,4,18,6,7,8,9,10,11,12,13,14,15,0,33,21,20,16,19,17,23,24,25,26,27,28,29,30"&&this.value.quicktoolsItems[31]===31)this.value.quicktoolsItems[31]=47;"""
+        source = settingsAssignment.replace(source) { it.value + migrate }
 
         // Acode's editor handles the paste command itself. Its terminal view
         // needs the Cordova clipboard plugin and terminal's insertText route.
