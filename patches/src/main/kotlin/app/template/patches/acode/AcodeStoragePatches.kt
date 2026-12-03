@@ -120,25 +120,17 @@ val acodeStorageImprovementsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // Keep the Android settings launch in a separate method so onCreate's register
-        // layout is untouched. Resolve the dedicated page first, then fall back to app info.
-        val buildVersion = "Landroid/os/Build" + '$' + "VERSION;"
         mutableClassDefBy(MAIN_ACTIVITY).addMethod(
             name = "requestAllFilesAccessIfNeeded",
             accessFlags = listOf(AccessFlags.PRIVATE),
             returnType = "V",
             smali = """
-                sget v0, $buildVersion->SDK_INT:I
-                const/16 v1, 0x1e
-                if-lt v0, v1, :done
+                # This method exists only on Android 11+, which is the minimum OS
+                # where MANAGE_EXTERNAL_STORAGE can be requested.
                 invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
                 move-result v0
                 if-nez v0, :done
 
-                # The app-specific action is permission-gated by Android and can throw
-                # SecurityException before the user has granted this special access.
-                # Use the public all-apps settings page instead; it does not require
-                # MANAGE_EXTERNAL_STORAGE to already be granted.
                 new-instance v0, Landroid/content/Intent;
                 const-string v1, "android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION"
                 invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
