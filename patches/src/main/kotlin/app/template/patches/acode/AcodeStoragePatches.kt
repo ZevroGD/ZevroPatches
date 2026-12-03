@@ -125,8 +125,8 @@ val acodeStorageImprovementsPatch = bytecodePatch(
             accessFlags = listOf(AccessFlags.PRIVATE),
             returnType = "V",
             smali = """
-                # This method exists only on Android 11+, which is the minimum OS
-                # where MANAGE_EXTERNAL_STORAGE can be requested.
+                # Avoid a Build.VERSION guard: this API is only available on Android 11+,
+                # the minimum OS where MANAGE_EXTERNAL_STORAGE can be requested.
                 invoke-static {}, Landroid/os/Environment;->isExternalStorageManager()Z
                 move-result v0
                 if-nez v0, :done
