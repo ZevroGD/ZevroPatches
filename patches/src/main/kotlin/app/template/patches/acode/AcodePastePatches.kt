@@ -20,7 +20,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
         var source = file.readText()
 
         // Update the app's built-in default layout.
-        val defaultPattern = Regex("""quicktoolsItems:\[((?:\\d+,){31})31\]""")
+        val defaultPattern = Regex("""quicktoolsItems:\[((?:\d+,){31})31\]""")
         val defaultMatches = defaultPattern.findAll(source).toList()
         check(defaultMatches.size == 1) {
             "Expected one Acode default quick-tool list in main.js, found ${defaultMatches.size}."
@@ -31,7 +31,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
 
         // Existing installs persist quicktoolsItems in settings.json. Move only
         // the exact stock layout; custom arrangements are left untouched.
-        val settingsAssignment = Regex("""this\\.value\\s*=\\s*structuredClone\\(settings\\)""")
+        val settingsAssignment = Regex("""this\.value\s*=\s*structuredClone\(settings\)""")
         val settingsMatches = settingsAssignment.findAll(source).toList()
         check(settingsMatches.size == 1) {
             "Expected one Acode settings-load assignment in main.js, found ${settingsMatches.size}."
@@ -41,7 +41,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
 
         // Acode's editor handles the paste command itself. Its terminal view
         // needs the Cordova clipboard plugin and terminal's insertText route.
-        val actionAnchor = Regex("""(function\\s+actions\\s*\\(\\s*action\\s*,\\s*value\\s*\\)\\s*\\{\\s*setQuicktoolsUsed\\(\\)\\s*;)""")
+        val actionAnchor = Regex("""(function\s+actions\s*\(\s*action\s*,\s*value\s*\)\s*\{\s*setQuicktoolsUsed\(\)\s*;)""")
         val actionMatches = actionAnchor.findAll(source).toList()
         check(actionMatches.size == 1) {
             "Expected one Acode quick-tools action handler in main.js, found ${actionMatches.size}."
@@ -50,7 +50,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
             match.groupValues[1] + """if(action==="command"&&value==="paste"&&getActiveTerminalComponent())return pasteIntoTerminal();"""
         }
 
-        val helperAnchor = Regex("""function\\s+getActiveTerminalInput\\s*\\(\\s*\\)\\s*\\{[^}]*\\}""")
+        val helperAnchor = Regex("""function\s+getActiveTerminalInput\s*\(\s*\)\s*\{[^}]*\}""")
         val helperMatches = helperAnchor.findAll(source).toList()
         check(helperMatches.size == 1) {
             "Expected one Acode active-terminal helper in main.js, found ${helperMatches.size}."
