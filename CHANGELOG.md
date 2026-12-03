@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### Acode
+
+- **Paste quick-tool fix:** Replaces edits that targeted source names missing from the minified 1.13.5 bundle, which stopped the patch before it wrote any change and could have broken the app's JavaScript. Paste is again added to the default quick-tools row, an untouched stock layout shows Paste in its last slot, and Paste is offered to the active terminal tab first. Not yet tested on a device.
+
 ## [1.5.1-dev.2](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.1-dev.2) (2026-12-03)
 
 ### Acode
