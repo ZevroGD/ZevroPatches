@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Acode
+
+- **Storage improvements:** Adds all-files access support, opens Android's access settings when needed, and enables deletion of non-empty folders.
+
 <!--
 AI MAINTENANCE:
 - Add user-visible changes here after modifying patches.
