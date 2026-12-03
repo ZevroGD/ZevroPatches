@@ -1,6 +1,13 @@
 name: Publish Morphe dev pre-release
 
 on:
+  push:
+    branches:
+      - dev
+    paths-ignore:
+      - CHANGELOG.md
+      - patches-bundle.json
+      - patches-list.json
   schedule:
     - cron: "17 */12 * * *"
   workflow_dispatch:
