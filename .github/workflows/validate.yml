@@ -66,6 +66,8 @@ jobs:
               b"getDuolingoHideVideoCallQuestsPatch",
               b"app/template/patches/acode/AcodeStoragePatchesKt",
               b"getAcodeStorageImprovementsPatch",
+              b"app/template/patches/acode/AcodePastePatchesKt",
+              b"getAcodePasteQuickToolPatch",
           ]
 
           with zipfile.ZipFile(bundle) as archive:
