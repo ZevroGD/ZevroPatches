@@ -285,7 +285,7 @@
     },
     {
       "name": "Make Paste a default quick-tool",
-      "description": "Replaces the last default quick-tool slot with Paste. Existing customized quick-tool layouts are unchanged.",
+      "description": "Adds Paste to the default quick-tools layout, migrates the old default layout without changing custom layouts, and supports pasting into terminal tabs.",
       "category": null,
       "default": true,
       "compatiblePackages": [
