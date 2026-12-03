@@ -51,5 +51,6 @@ Enable all three for linear, constant-speed lesson progress. Other progress bars
 | Patch | Description |
 |---|---|
 | Acode storage improvements | Adds all-files access permission, opens Android's access settings when permission is missing, and enables recursive deletion of non-empty folders. |
+| Make Paste a default quick-tool | Adds Paste to the default quick-tools layout, migrates the untouched old default layout, and supports pasting into terminal tabs. |
 
 Newer Acode nightlies use a different native runtime and are not included until their provider and terminal APIs are verified.
