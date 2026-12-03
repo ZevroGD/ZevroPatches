@@ -67,7 +67,7 @@ jobs:
               b"app/template/patches/acode/AcodeStoragePatchesKt",
               b"getAcodeStorageImprovementsPatch",
               b"app/template/patches/acode/AcodePastePatchesKt",
-              b"getAcodePasteDefaultQuickToolPatch",
+              b"getAcodePasteQuickToolPatch",
           ]
 
           with zipfile.ZipFile(bundle) as archive:
