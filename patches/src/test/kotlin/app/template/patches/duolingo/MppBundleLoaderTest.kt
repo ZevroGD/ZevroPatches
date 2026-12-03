@@ -39,6 +39,7 @@ class MppBundleLoaderTest {
             "Hide video call quests",
             "Hide Organic Maps help button",
             "Acode storage improvements",
+            "Make Paste a default quick-tool",
         )
 
         assertEquals(
