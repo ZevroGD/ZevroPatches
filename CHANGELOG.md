@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-### Acode
-
-- **Paste quick-tool:** Adds Paste to the default quick-tools layout, migrates the untouched old default layout while preserving custom layouts, and supports pasting into terminal tabs.
-
 <!-- Add user-visible changes here. The release workflow archives this section. -->
 
 ## [1.5.0](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.0) (2026-12-03)
