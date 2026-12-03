@@ -36,7 +36,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
         // assuming that the variable is still named "settings". Inject after
         // every structured-clone assignment to this.value; this covers both
         // initial defaults and persisted settings without touching custom rows.
-        val settingsAssignment = Regex("""this\\.value\\s*=\\s*structuredClone\\([^)]*\\)""")
+        val settingsAssignment = Regex("""this\.value\s*=\s*structuredClone\([^)]*\)""")
         val settingsMatches = settingsAssignment.findAll(source).toList()
         check(settingsMatches.isNotEmpty()) {
             "Expected at least one Acode settings assignment in main.js, found 0."
