@@ -122,7 +122,7 @@ val acodeStorageImprovementsPatch = bytecodePatch(
 
         // Keep the Android settings launch in a separate method so onCreate's register
         // layout is untouched. Resolve the dedicated page first, then fall back to app info.
-        val buildVersion = "Landroid/os/Build" + '$' + "Version;"
+        val buildVersion = "Landroid/os/Build" + '$' + "VERSION;"
         mutableClassDefBy(MAIN_ACTIVITY).addMethod(
             name = "requestAllFilesAccessIfNeeded",
             accessFlags = listOf(AccessFlags.PRIVATE),
