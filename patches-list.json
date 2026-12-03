@@ -255,6 +255,33 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Acode storage improvements",
+      "description": "Adds all-files access permission, opens Android's access settings when permission is missing, and enables recursive deletion of non-empty folders.",
+      "category": null,
+      "default": true,
+      "compatiblePackages": [
+        {
+          "packageName": "com.foxdebug.acode",
+          "name": "Acode",
+          "description": null,
+          "apkFileType": "APK_REQUIRED",
+          "appIconColor": null,
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.13.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": "Stable Cordova-based release; newer post-Cordova builds are not included yet."
+            }
+          ]
+        }
+      ],
+      "options": []
     }
   ]
 }
