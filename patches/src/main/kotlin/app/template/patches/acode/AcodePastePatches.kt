@@ -5,9 +5,34 @@ import app.morphe.patcher.patch.resourceFile
 
 private const val MAIN_JS = "assets/www/build/main.js"
 
+/** Quick-tools layout Acode 1.13.5 creates by default; only this exact layout is migrated. */
+private const val STOCK_QUICKTOOLS_LAYOUT =
+    "2,1,5,3,4,18,6,7,8,9,10,11,12,13,14,15,0,33,21,20,16,19,17,23,24,25,26,27,28,29,30,31"
+
 /**
- * Adds Paste to the default quick-tools row, migrates only an untouched old
- * default layout, and routes Paste to the active terminal when necessary.
+ * Appended to main.js. Pastes the clipboard into the visible terminal tab and returns true,
+ * or returns false so Acode's normal editor paste runs.
+ */
+private const val TERMINAL_PASTE_HOOK = """
+;globalThis.zevroPaste=function(){try{
+const all=acode.require("terminal").getAll();
+const list=all instanceof Map?[...all.values()]:Object.values(all||{});
+const term=list.find(x=>x&&x.container&&x.container.isConnected&&x.container.getBoundingClientRect().width>0);
+const clip=globalThis.cordova&&cordova.plugins&&cordova.plugins.clipboard;
+if(!term||!clip)return false;
+clip.paste(s=>{if(s){term.component.terminal.paste(s);term.component.terminal.focus&&term.component.terminal.focus();}},()=>{});
+return true;}catch(e){return false}};
+"""
+
+/**
+ * Adds Paste to the default quick-tools row, migrates only the untouched stock layout,
+ * and routes Paste to the active terminal tab.
+ *
+ * Acode's release bundle is minified, so source-level names (function actions,
+ * setQuicktoolsUsed, getActiveTerminalComponent, ...) do not exist in main.js. Every edit
+ * below anchors on text that survives minification and must match exactly once, so a
+ * changed bundle fails the patch instead of corrupting main.js. All edits are expressions,
+ * never statements, because they land inside minified comma chains.
  */
 val acodePasteQuickToolPatch = rawResourcePatch(
     name = "Make Paste a default quick-tool",
@@ -19,51 +44,38 @@ val acodePasteQuickToolPatch = rawResourcePatch(
         val file = resourceFile(MAIN_JS)
         var source = file.readText()
 
-        // Update the app's built-in default layout.
+        // 1) Built-in default layout: the last slot becomes Paste (item 47) instead of "!" (31).
         val defaultPattern = Regex("""quicktoolsItems:\[((?:\d+,){31})31\]""")
-        val defaultMatches = defaultPattern.findAll(source).toList()
-        check(defaultMatches.size == 1) {
-            "Expected one Acode default quick-tool list in main.js, found ${defaultMatches.size}."
+        check(defaultPattern.findAll(source).count() == 1) {
+            "Expected one Acode default quick-tool list in main.js."
         }
         source = defaultPattern.replace(source) { match ->
             "quicktoolsItems:[${match.groupValues[1]}47]"
         }
 
-        // Existing installs persist quicktoolsItems in settings.json. Move only
-        // the exact stock layout; custom arrangements are left untouched.
-        // The minified release bundle may rename the local variable used for the
-        // loaded settings object, so match the assignment shape rather than
-        // assuming that the variable is still named "settings". Inject after
-        // every structured-clone assignment to this.value; this covers both
-        // initial defaults and persisted settings without touching custom rows.
-        val settingsAssignment = Regex("""this\.value\s*=\s*structuredClone\([^)]*\)""")
-        val settingsMatches = settingsAssignment.findAll(source).toList()
-        check(settingsMatches.isNotEmpty()) {
-            "Expected at least one Acode settings assignment in main.js, found 0."
+        // 2) Existing installs saved the old default in settings.json. Where Acode reads a
+        // slot, swap item 31 for Paste in slot 31, but only if the saved list is exactly the
+        // stock layout. Custom layouts and the saved file are left untouched.
+        val slotReader = Regex("""(\w+)=((?:\w+\.)+)value\.quicktoolsItems\[(\w+)\]""")
+        check(slotReader.findAll(source).count() == 1) {
+            "Expected one Acode quick-tools slot reader in main.js."
         }
-        val migrate = """if(Array.isArray(this.value.quicktoolsItems)&&this.value.quicktoolsItems.length===32&&this.value.quicktoolsItems.slice(0,31).join(",")==="2,1,5,3,4,18,6,7,8,9,10,11,12,13,14,15,0,33,21,20,16,19,17,23,24,25,26,27,28,29,30"&&this.value.quicktoolsItems[31]===31)this.value.quicktoolsItems[31]=47;"""
-        source = settingsAssignment.replace(source) { it.value + migrate }
-
-        // Acode's editor handles the paste command itself. Its terminal view
-        // needs the Cordova clipboard plugin and terminal's insertText route.
-        val actionAnchor = Regex("""(function\s+actions\s*\(\s*action\s*,\s*value\s*\)\s*\{\s*setQuicktoolsUsed\(\)\s*;)""")
-        val actionMatches = actionAnchor.findAll(source).toList()
-        check(actionMatches.size == 1) {
-            "Expected one Acode quick-tools action handler in main.js, found ${actionMatches.size}."
-        }
-        source = actionAnchor.replace(source) { match ->
-            match.groupValues[1] + """if(action==="command"&&value==="paste"&&getActiveTerminalComponent())return pasteIntoTerminal();"""
+        source = slotReader.replace(source) { match ->
+            val (target, owner, index) = match.destructured
+            "$target=((l,i)=>Array.isArray(l)&&l.length===32&&l.join()===\"$STOCK_QUICKTOOLS_LAYOUT\"" +
+                "&&i===31?47:l[i])(${owner}value.quicktoolsItems,$index)"
         }
 
-        val helperAnchor = Regex("""function\s+getActiveTerminalInput\s*\(\s*\)\s*\{[^}]*\}""")
-        val helperMatches = helperAnchor.findAll(source).toList()
-        check(helperMatches.size == 1) {
-            "Expected one Acode active-terminal helper in main.js, found ${helperMatches.size}."
+        // 3) Terminal tabs: let the command handler offer "paste" to the terminal hook first.
+        val commandCase = Regex("""case"command":\{let (\w+)="string"==typeof (\w+)\?\2:String\(null!=\2\?\2:""\);""")
+        check(commandCase.findAll(source).count() == 1) {
+            "Expected one Acode quick-tools command handler in main.js."
         }
-        val terminalPaste = """
-function pasteIntoTerminal(){const clipboard=globalThis.cordova?.plugins?.clipboard;if(!clipboard)return false;clipboard.paste((text)=>insertText(text),(error)=>console.error("Failed to read clipboard",error));return true;}
-"""
-        source = helperAnchor.replace(source) { it.value + terminalPaste }
+        source = commandCase.replace(source) { match ->
+            val value = match.groupValues[2]
+            match.value.replaceFirst("{", "{if($value===\"paste\"&&globalThis.zevroPaste?.())return!0;")
+        }
+        source += "\n" + TERMINAL_PASTE_HOOK
 
         file.writeText(source)
     }
