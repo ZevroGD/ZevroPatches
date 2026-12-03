@@ -4,6 +4,8 @@
 
 <!-- Add user-visible changes here. The release workflow archives this section. -->
 
+## [1.5.2](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.2) (2026-12-03)
+
 ### Acode
 
 - **Acode - Paste quick-tool:** Adds Paste to the default quick-tools row, shows it on installs that still use the untouched stock layout, and pastes into the active terminal tab. Customized layouts are left alone.

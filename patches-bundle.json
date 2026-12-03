@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-03T19:24:47",
-  "description": "### Acode\n\n- **Storage improvements:** Adds all-files access support, opens Android's access settings when needed, and enables deletion of non-empty folders.",
-  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.5.0/patches-1.5.0.mpp",
+  "created_at": "2026-12-03T20:43:06",
+  "description": "### Acode\n\n- **Acode - Paste quick-tool:** Adds Paste to the default quick-tools row, shows it on installs that still use the untouched stock layout, and pastes into the active terminal tab. Customized layouts are left alone.",
+  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.5.2/patches-1.5.2.mpp",
   "signature_download_url": "",
-  "version": "1.5.0"
+  "version": "1.5.2"
 }
