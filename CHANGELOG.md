@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Acode
+
+- **Paste quick-tool fix:** Handles minified settings variable names when migrating the untouched stock quick-tool layout, preventing the previous patch failure.
+
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
 ## [1.5.1-dev.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.1-dev.1) (2026-12-03)
