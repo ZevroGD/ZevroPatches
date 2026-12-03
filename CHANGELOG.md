@@ -2,11 +2,13 @@
 
 ## Unreleased
 
+<!-- Add new user-visible changes here. The release workflow archives this section. -->
+
+## [1.5.1-dev.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.1-dev.1) (2026-12-03)
+
 ### Acode
 
 - **Paste quick-tool:** Migrates the untouched stock quick-tool layout to include Paste, preserves customized layouts, and supports pasting into the active terminal.
-
-<!-- Add new user-visible changes here. The release workflow archives this section. -->
 
 ## [1.1.4-dev.12](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.1.4-dev.12) (2026-12-03)
 
