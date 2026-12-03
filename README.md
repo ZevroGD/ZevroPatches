@@ -58,7 +58,6 @@ Enable all three for linear, constant-speed lesson progress. Other progress bars
 |---|---|
 | Delete non-empty folders | Recursively deletes folders in Acode's Alpine file provider without following symbolic links. |
 | Declare all-files access | Adds the Android all-files access permission. The special access must still be granted in Android settings. |
-| Make Paste a default quick-tool | Replaces the last default quick-tool slot with Paste. Existing custom layouts are preserved. |
-| Paste into active terminal | Sends the Paste quick-tool to the active terminal and keeps terminal focus. |
+| Make Paste a default quick-tool | Adds Paste to the default quick-tools, migrates untouched stock layouts, and routes Paste to the active terminal. Custom layouts are preserved. |
 
 Newer Acode nightlies use a different native runtime and are not included until their provider and terminal APIs are verified.
