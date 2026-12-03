@@ -31,7 +31,7 @@ val acodePasteQuickToolPatch = rawResourcePatch(
 
         // Existing installs persist quicktoolsItems in settings.json. Move only
         // the exact stock layout; custom arrangements are left untouched.
-        // The release bundle minifies the local variable name used for the
+        // The minified release bundle may rename the local variable used for the
         // loaded settings object, so match the assignment shape rather than
         // assuming that the variable is still named "settings". Inject after
         // every structured-clone assignment to this.value; this covers both
