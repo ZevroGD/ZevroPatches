@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### Duolingo
+
+- **Duolingo - Instant lesson end buttons:** New patch. Shows the Continue button of the lesson end screens (streak, friend streak and others) right away instead of waiting for each screen's animation, and lets you set the fade-in delay and duration in the patch options.
+
 ## [1.5.3](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.3) (2026-12-04)
 
 ### Acode

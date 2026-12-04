@@ -8,7 +8,7 @@ Zevro Patches is a [Morphe](https://github.com/MorpheApp) patch bundle (Kotlin, 
 
 | App | Package | Supported version | Patches |
 |---|---|---|---|
-| Duolingo | `com.duolingo` | `6.98.4 (2463)` | 8 |
+| Duolingo | `com.duolingo` | `6.98.4 (2463)` | 9 |
 | Organic Maps | `app.organicmaps` | all versions with the supported map toolbar layout | 1 |
 | Acode | `com.foxdebug.acode` | `1.13.5` (stable, Cordova-based only) | 1 |
 
@@ -115,6 +115,7 @@ Other changelog details:
 
 - Fingerprints in `Fingerprints.kt` match obfuscated method names (`a`, `b`, `c`, …) plus string constants, so they are fragile. Moving to another Duolingo version requires re-checking every fingerprint.
 - "Remove video call path nodes (experimental)" is off by default. "Constant speed lesson progress" has options `fullBarMs` (default `5000`) and `maxStepMs` (default `0`, meaning no cap).
+- "Instant lesson end buttons" hooks `k3b.<init>` (the `DelaySessionEndCtaConfig` constructor) and `hl3.t` (the button fade builder). It only writes parameter registers, because the constructor has no locals. Lesson end screens whose buttons are driven by `SessionEndButtonsFragment` read the config's first flag (`shouldShowCtaAnimation`); the lesson summary and Friends Quest intro call `hl3.t` themselves and ignore it.
 
 ### Organic Maps
 
