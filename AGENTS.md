@@ -10,7 +10,7 @@ Zevro Patches is a [Morphe](https://github.com/MorpheApp) patch bundle (Kotlin, 
 |---|---|---|---|
 | Duolingo | `com.duolingo` | `6.98.4 (2463)` | 8 |
 | Organic Maps | `app.organicmaps` | all versions with the supported map toolbar layout | 1 |
-| Acode | `com.foxdebug.acode` | `1.13.5` (stable, Cordova-based only) | 2 |
+| Acode | `com.foxdebug.acode` | `1.13.5` (stable, Cordova-based only) | 1 |
 
 Treat the counts as a snapshot. The truth is the patch sources and `patches-list.json`.
 
@@ -30,7 +30,7 @@ Treat the counts as a snapshot. The truth is the patch sources and `patches-list
 patches/src/main/kotlin/app/template/patches/
   duolingo/      DuolingoCommon.kt, Fingerprints.kt, *Patches.kt
   organicmaps/   OrganicMapsCommon.kt, OrganicMapsPatches.kt
-  acode/         AcodeCommon.kt, AcodeStoragePatches.kt, AcodePastePatches.kt
+  acode/         AcodeCommon.kt, AcodeStoragePatches.kt
 patches/src/test/kotlin/.../duolingo/MppBundleLoaderTest.kt   loads the built .mpp and checks patch names
 patches/build.gradle.kts, settings.gradle.kts                 bundle metadata, Morphe plugin app.morphe.patches
 patches-list.json     patch catalog (must match the bundle; the release workflow sets its version)
@@ -125,13 +125,15 @@ One patch ("Hide Organic Maps help button"). Compatibility has no version list.
 - Only the stable Cordova-based `v1.13.5` is supported. Upstream removed Cordova in commit `e8180bf9` (2026-11-27); newer nightlies have a different native layout (Gradle project under `platforms/android`, manifests under `platforms/android/app/src/{main,free,store}`, provider package changed). Do not claim support for them without inspecting the new APK.
 - **Storage patch.** In the stable APK the file provider is `Lcom/foxdebug/acode/rk/exec/terminal/AlpineDocumentProvider;` (in `classes.dex`). Its `deleteDocument` called `File.delete()`, which cannot remove non-empty folders; the patch swaps that call for a recursive helper that does not follow symlinks. The patch also adds `android.permission.MANAGE_EXTERNAL_STORAGE` to the manifest and a startup hook in `MainActivity.onCreate` (after the `CordovaActivity.onCreate` call) that opens Android's all-files access page when the permission is missing. The permission still has to be granted by the user.
 - Bytecode rules: Morphe's `addMethod` computes register counts from the smali you pass. Try/catch blocks (`.catch`) in smali snippets are dropped, because only the instructions are kept, so do not rely on them. Code that runs at startup must not be able to crash the app (for example an uncaught `startActivity` failure); a patched app that crashes immediately is the usual symptom.
-- **Paste patch.** It edits `assets/www/build/main.js`, a minified webpack bundle (about 3.3 MB). Source names such as `setQuicktoolsUsed` or `getActiveTerminalComponent` do not exist in it. Rules for editing it:
+- **Built-in features.** Check what Acode already offers before writing a patch. Terminal Settings has an "All file access" entry: it checks whether `MANAGE_EXTERNAL_STORAGE` is declared in the manifest and shows "This feature is not available" if not, otherwise it opens Android's all-files access page. The Shortcut buttons editor lets users add any quick-tool (Paste is under Commands). A removed patch, "Make Paste a default quick-tool", only changed the default layout and terminal paste routing.
+- **Release APK variants** (checked with `androguard` on the v1.13.5 release assets): `app-fdroid.apk` (about 18.65 MB) has targetSdk 28 and already declares `MANAGE_EXTERNAL_STORAGE`; `app-normal.apk` (about 35 MB) has targetSdk 36 and does not. The manifest part of the storage patch therefore only matters for the normal variant.
+- **Editing the JavaScript bundle.** The UI lives in `assets/www/build/main.js`, a minified webpack bundle (about 3.3 MB). Source names such as `setQuicktoolsUsed` do not exist in it. Rules for any patch that edits it:
   - Anchor only on text that survives minification (string and number literals, structure), never on source function names.
   - Require exactly one match and `check(...)` it, so a changed bundle fails the patch instead of silently doing nothing or corrupting the file. A failed check throws before the file is written, so none of that patch's edits apply.
   - Make every edit an expression, never a statement; the code sits inside minified comma chains and a stray `if` is a syntax error that breaks the whole app.
   - Match identifiers with wildcards (`\w+`) and back-references, because minified names change between builds.
   - Verify the transformed bundle with `node --check` against the real `main.js` from the release APK.
-- The default quick-tools layout is a literal array in the bundle; Paste is item `47` and replaces the last slot (`31`, `!`). Acode saves the full layout to `settings.json` on first launch, so changing the default only affects fresh installs. Existing installs that still have the untouched stock layout are handled by a read-time mapping that leaves custom layouts alone.
+- Acode saves its settings (including the quick-tools layout) to `settings.json` on first launch, so changing a built-in default only affects fresh installs.
 
 ## 10. Licensing and attribution
 
