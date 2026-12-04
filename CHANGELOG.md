@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### Acode
+
+- **Acode - Make Paste a default quick-tool:** Removes this patch. Paste can still be added to the shortcut buttons from Acode's Shortcut buttons settings, under Commands.
+
 ## [1.5.2](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.2) (2026-12-03)
 
 ### Acode

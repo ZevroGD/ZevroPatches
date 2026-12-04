@@ -10,9 +10,9 @@ Community-made [Morphe](https://github.com/MorpheApp) patches for Android apps.
 |---|---|---|---|
 | [Duolingo](#duolingo) | `com.duolingo` | `6.98.4 (2463)` | 8 |
 | [Organic Maps](#organic-maps) | `app.organicmaps` | All versions with the supported map toolbar layout | 1 |
-| [Acode](#acode) | `com.foxdebug.acode` | `1.13.5` (stable) | 2 |
+| [Acode](#acode) | `com.foxdebug.acode` | `1.13.5` (stable) | 1 |
 
-11 patches in total. Patches that are off by default are marked in the **Default** column.
+10 patches in total. Patches that are off by default are marked in the **Default** column.
 
 ## Duolingo
 
@@ -67,7 +67,6 @@ Newer Acode nightlies use a different native runtime and are not supported until
 | Patch | What it does | Default |
 |---|---|---|
 | Acode storage improvements | Declares the Android all-files access permission, opens Android's access settings when that permission is missing, and enables recursive deletion of non-empty folders in the Alpine file provider. | On |
-| Make Paste a default quick-tool | Adds Paste to the default quick-tools row (the last slot), switches an untouched stock layout to include it, and pastes into the active terminal tab. Customized layouts are left alone. | On |
 
 ### Granting all-files access
 
@@ -78,11 +77,6 @@ The storage patch only declares the permission. Android requires you to switch i
 3. If the page did not open, go to **Settings → Apps → Acode → Special app access → All files access** and enable it there.
 
 With the permission granted, the Alpine terminal can see files outside Acode's own storage (for example `/sdcard`).
-
-### Notes on the Paste patch
-
-- The default layout is saved on first launch, so a custom layout never changes. An install that still has the untouched stock layout shows Paste in the last slot of the second row.
-- Paste is a built-in Acode quick-tool, so it can be added to a custom layout through Acode's quick-tools customization.
 
 ## Release channels
 
