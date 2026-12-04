@@ -1,8 +1,12 @@
-name: Publish stable Morphe release (main only)
+name: Build and Release Morphe Patches
 
 on:
   workflow_dispatch:
-
+    inputs:
+      version:
+        description: "Enter the new stable version, without a v prefix (for example, 1.2.0)."
+        required: true
+        type: string
 permissions:
   contents: write
   packages: read
@@ -13,62 +17,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require main branch
-        shell: bash
-        run: |
-          if [[ "$GITHUB_REF_NAME" != "main" ]]; then
-            echo "::error::This workflow publishes stable releases from main only. For development builds, use 'Publish Morphe dev pre-release' on the dev branch."
-            exit 1
-          fi
-
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Determine release version
-        id: version
+      - name: Validate release version
         shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          git fetch --tags origin
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version must be semantic, for example 1.0.0"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "::error::Tag v$VERSION already exists"
+            exit 1
+          fi
+
+      - name: Ensure release channel matches branch
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$VERSION" == *-* ]]; then
+            if [ "$GITHUB_REF" != "refs/heads/dev" ]; then
+              echo "::error::Pre-releases must run from the dev branch"
+              exit 1
+            fi
+          elif [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Stable releases must run from the main branch"
+            exit 1
+          fi
+
+      - name: Set patch catalog version before build
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
           python3 - <<'PY'
-          import os
-          import re
-          import subprocess
-
-          branch = os.environ["GITHUB_REF_NAME"]
-          tags = subprocess.check_output(
-              ["git", "tag", "--list", "v[0-9]*"], text=True
-          ).splitlines()
-
-          stable = []
-          betas = []
-          for tag in tags:
-              match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
-              if match:
-                  stable.append(tuple(map(int, match.groups())))
-              beta = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-beta\.(\d+)", tag)
-              if beta:
-                  betas.append((tuple(map(int, beta.groups()[:3])), int(beta.group(4))))
-
-          if branch == "dev":
-              base = max(stable) if stable else (0, 0, 0)
-              existing = [number for version, number in betas if version == base]
-              version = ".".join(map(str, base)) + f"-beta.{max(existing, default=0) + 1}"
-          elif branch == "main":
-              if not requested:
-                  raise SystemExit("A stable version is required when running from main.")
-              if not re.fullmatch(r"\d+\.\d+\.\d+", requested):
-                  raise SystemExit("Stable versions must use MAJOR.MINOR.PATCH, for example 1.2.0.")
-              version = requested
-          else:
-              raise SystemExit(f"Unsupported release branch: {branch}")
-
-          if f"v{version}" in tags:
-              raise SystemExit(f"Tag v{version} already exists.")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"version={version}\n")
-          print(f"Release version: {version}")
+          import json, os
+          path = "patches-list.json"
+          with open(path, encoding="utf-8") as f:
+              catalog = json.load(f)
+          catalog["version"] = os.environ["VERSION"]
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(catalog, f, indent=2)
+              f.write("\n")
           PY
 
       - name: Extract release notes from CHANGELOG.md
@@ -96,21 +90,6 @@ jobs:
               out.write("CHANGELOG_EOF\n")
           PY
 
-      - name: Set patch catalog version before build
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-          path = "patches-list.json"
-          with open(path, encoding="utf-8") as f:
-              catalog = json.load(f)
-          catalog["version"] = os.environ["VERSION"]
-          with open(path, "w", encoding="utf-8") as f:
-              json.dump(catalog, f, indent=2)
-              f.write("\n")
-          PY
-
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
@@ -128,7 +107,7 @@ jobs:
 
       - name: Build patches
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew -Pversion="$VERSION" :patches:buildAndroid --no-daemon --no-configuration-cache
 
@@ -136,7 +115,7 @@ jobs:
         id: bundle
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
           shopt -s nullglob
           files=(patches/build/libs/*.mpp)
@@ -163,6 +142,8 @@ jobs:
               b"getDuolingoRemoveVideoCallPathNodesPatch",
               b"app/template/patches/duolingo/DuolingoQuestPatchesKt",
               b"getDuolingoHideVideoCallQuestsPatch",
+              b"app/template/patches/acode/AcodeStoragePatchesKt",
+              b"getAcodeStorageImprovementsPatch",
           ]
 
           with zipfile.ZipFile(bundle) as archive:
@@ -209,7 +190,7 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
           RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           RELEASE_ARGS=()
@@ -224,7 +205,7 @@ jobs:
 
       - name: Archive released changelog
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
           NOTES: ${{ steps.changelog.outputs.notes }}
           REPOSITORY: ${{ github.repository }}
         run: |
@@ -247,11 +228,10 @@ jobs:
           replacement = "## Unreleased\n\n<!-- Add user-visible changes here. The release workflow archives this section. -->\n"
           updated = text[:match.start()] + replacement + "\n" + archived + "\n" + text[match.end():].lstrip("\n")
           path.write_text(updated, encoding="utf-8")
-          PY
 
       - name: Update Morphe source metadata
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ inputs.version }}
           RELEASE_NOTES: ${{ steps.changelog.outputs.notes }}
         run: |
           python3 - <<'PY'
@@ -287,3 +267,44 @@ jobs:
           git push origin "HEAD:$BRANCH"
 
 
+      - name: Sync released changelog entry into dev
+        continue-on-error: true
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          git fetch origin dev
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          version = os.environ["VERSION"]
+          changelog = pathlib.Path("CHANGELOG.md")
+          released = changelog.read_text(encoding="utf-8")
+          match = re.search(rf"(?ms)^## \[{re.escape(version)}\]\(.*?(?=^## \[|\Z)", released)
+          if not match:
+              raise SystemExit(f"Could not find the v{version} entry in CHANGELOG.md.")
+          block = match.group(0).rstrip() + "\n"
+
+          subprocess.run(["git", "checkout", "-B", "sync-dev", "origin/dev"], check=True)
+          text = changelog.read_text(encoding="utf-8")
+          if re.search(rf"(?m)^## \[{re.escape(version)}\]", text):
+              print(f"dev already has v{version}")
+              raise SystemExit(0)
+          first = re.search(r"(?m)^## \[", text)
+          if first:
+              text = text[:first.start()] + block + "\n" + text[first.start():]
+          else:
+              text = text.rstrip("\n") + "\n\n" + block
+          changelog.write_text(text, encoding="utf-8")
+          PY
+          if git diff --quiet; then
+            echo "Nothing to sync."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "docs: sync the v$VERSION changelog entry into dev"
+          git push origin HEAD:dev
