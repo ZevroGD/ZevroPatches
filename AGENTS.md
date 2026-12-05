@@ -115,7 +115,7 @@ Other changelog details:
 
 - Fingerprints in `Fingerprints.kt` match obfuscated method names (`a`, `b`, `c`, …) plus string constants, so they are fragile. Moving to another Duolingo version requires re-checking every fingerprint.
 - "Remove video call path nodes (experimental)" is off by default. "Constant speed lesson progress" has options `fullBarMs` (default `5000`) and `maxStepMs` (default `0`, meaning no cap).
-- "Instant lesson end buttons" hooks `k3b.<init>` (the `DelaySessionEndCtaConfig` constructor) and `hl3.t` (the button fade builder). It only writes parameter registers, because the constructor has no locals. Lesson end screens whose buttons are driven by `SessionEndButtonsFragment` read the config's first flag (`shouldShowCtaAnimation`); the lesson summary and Friends Quest intro call `hl3.t` themselves and ignore it.
+- "Instant lesson end buttons" hooks `k3b.<init>` (the `DelaySessionEndCtaConfig` constructor) and `hl3.u` (the 0 to 1 fade of one button). It only writes parameter registers in `k3b.<init>`, because that constructor has no locals; `hl3.u` has locals, so `v0` is free at entry. Pages on the shared button bar read the config's first flag (`shouldShowCtaAnimation`). The lesson summary builds its fade with `hl3.t`/`hl3.u` during setup and plays it after its stat cards, so `hl3.u` makes the button visible up front. Pages that do their own Continue logic elsewhere (roleplay and video call end pages) are not covered.
 
 ### Organic Maps
 

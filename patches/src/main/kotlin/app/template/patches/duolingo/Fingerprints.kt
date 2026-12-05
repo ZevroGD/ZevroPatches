@@ -353,22 +353,15 @@ internal object SessionEndCtaConfigConstructorFingerprint : Fingerprint(
 )
 
 /**
- * `hl3.t(primary, secondary, share, config, extraViews, durationMs)`: builds the animator that fades the buttons
- * in. The delay comes from the config; `p5:p6` is the fade duration of each button.
+ * `hl3.u(view, durationMs)`: builds the 0 to 1 alpha fade of one lesson end button. `hl3.t` calls it once per button,
+ * and the Add Friend Quest card calls it for its button. `p1:p2` is the duration.
  */
-internal object SessionEndButtonsFadeFingerprint : Fingerprint(
+internal object SessionEndButtonFadeFingerprint : Fingerprint(
     definingClass = "Lhl3;",
-    name = "t",
+    name = "u",
     isStatic = true,
-    returnType = "Landroid/animation/AnimatorSet;",
-    parameters = listOf(
-        "Landroid/view/View;",
-        "Landroid/view/View;",
-        "Landroid/view/View;",
-        "Lk3b;",
-        "Ljava/util/List;",
-        "J",
-    ),
+    returnType = "Landroid/animation/ObjectAnimator;",
+    parameters = listOf("Landroid/view/View;", "J"),
 )
 
 // endregion

@@ -39,15 +39,15 @@ For linear, constant-speed lesson progress, use all three together. Other progre
 
 | Patch | What it does | Default |
 |---|---|---|
-| Instant lesson end buttons | Shows the Continue button of the lesson end screens (streak, friend streak and others) right away instead of waiting for each screen's animation. | On |
+| Instant lesson end buttons | Shows the Continue button of the lesson end screens (summary, streak, friend streak, daily quests and others) right away instead of waiting for each screen's animation. | On |
 
 **Options for Instant lesson end buttons**
 
 | Option | Meaning | Default |
 |---|---|---|
-| Show buttons immediately | Shows the buttons from the start instead of waiting for the screen's animation. | On |
-| Fade-in delay (ms) | Wait before the buttons fade in on screens that fade them in themselves (for example the lesson summary). `-1` keeps Duolingo's value. | `0` |
-| Fade-in duration (ms) | Length of that fade. `0` is instant. `-1` keeps Duolingo's value. | `0` |
+| Show buttons immediately | Shows the Continue button as soon as the screen appears. Turn off to use the two options below. | On |
+| Fade-in delay (ms) | Only used when the option above is off. Wait before the buttons start to fade in. `-1` keeps Duolingo's value. | `0` |
+| Fade-in duration (ms) | Only used when the first option is off. Length of the fade. `-1` keeps Duolingo's value. | `0` |
 
 ### Leagues
 
