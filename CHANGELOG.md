@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.5.4-dev.2](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.4-dev.2) (2026-12-05)
+
 ### Duolingo
 
 - **Duolingo - Instant lesson end buttons:** Now also works on the lesson summary, the Friends Quest intro and the Add Friend Quest page, not only on pages that use the shared button bar. "Show buttons immediately" now shows the button the moment the page appears. The fade-in delay and duration options only apply when it is turned off.
