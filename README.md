@@ -99,9 +99,7 @@ With the permission granted, the Alpine terminal can see files outside Acode's o
 | Stable | `main` | Regular releases. This is what the link above adds. |
 | Pre-release | `dev` | Early access to new patches and fixes. |
 
-To follow pre-releases, turn on **Pre-release patches** for the Zevro Patches source in Morphe. If you add the source by URL instead, use the development metadata:
-
-`https://raw.githubusercontent.com/ZevroGD/ZevroPatches/dev/patches-bundle.json`
+To follow pre-releases, turn on **Pre-release patches** for the Zevro Patches source in Morphe. 
 
 If a patch disappears from the list, check that **Pre-release patches** is still enabled.
 
