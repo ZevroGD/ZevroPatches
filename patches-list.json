@@ -1,6 +1,6 @@
 {
   "NOTE": "Patch catalog for Zevro Morphe Patches. Keep entries synchronized with the patch bundle; the release workflow updates the version.",
-  "version": "1.5.3",
+  "version": "1.5.5",
   "patches": [
     {
       "name": "Linear lesson progress",
