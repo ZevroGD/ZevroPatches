@@ -13,6 +13,12 @@ patches {
     }
 }
 
+java {
+    // The Morphe plugin compiles for Java 11 (the target on Android). Keep the source level in step, because
+    // javac rejects a source level that is newer than the target level.
+    sourceCompatibility = JavaVersion.VERSION_11
+}
+
 dependencies {
     testImplementation(kotlin("test-junit5"))
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
