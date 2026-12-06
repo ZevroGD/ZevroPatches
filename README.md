@@ -11,8 +11,9 @@ Community-made [Morphe](https://github.com/MorpheApp) patches for Android apps.
 | [Duolingo](#duolingo) | `com.duolingo` | `6.98.4 (2463)` | 9 |
 | [Organic Maps](#organic-maps) | `app.organicmaps` | All versions with the supported map toolbar layout | 1 |
 | [Acode](#acode) | `com.foxdebug.acode` | `1.13.5` (stable) | 1 |
+| [ChatGPT](#chatgpt) | `com.openai.chatgpt` | `1.2026.335` | 1 |
 
-10 patches in total. Patches that are off by default are marked in the **Default** column.
+11 patches in total. Patches that are off by default are marked in the **Default** column.
 
 ## Duolingo
 
@@ -91,6 +92,23 @@ The storage patch only declares the permission. Android requires you to switch i
 3. If the page did not open, go to **Settings → Apps → Acode → Special app access → All files access** and enable it there.
 
 With the permission granted, the Alpine terminal can see files outside Acode's own storage (for example `/sdcard`).
+
+## ChatGPT
+
+**Package:** `com.openai.chatgpt` · **Supported version:** `1.2026.335`
+
+| Patch | What it does | Default |
+|---|---|---|
+| Custom dark theme | **Experimental.** Replaces the dark gray backgrounds and surfaces of ChatGPT's dark theme with colors you choose, for example pure black. | Off |
+
+**Options for Custom dark theme**
+
+| Option | Meaning | Default |
+|---|---|---|
+| Background color | Replaces the dark theme's main background grays. A 6 digit hex color. | `#000000` |
+| Surface color | Replaces the raised surface gray used by cards, message bubbles and borders. A 6 digit hex color. | `#1C1C1C` |
+
+Most of ChatGPT's interface is built with Valdi, and this patch recolors that part. Screens that are not built with Valdi keep their own colors, so the result can look mixed. The colors that are replaced are the dark gray strings of the theme, so the patch only has an effect in dark mode.
 
 ## Release channels
 

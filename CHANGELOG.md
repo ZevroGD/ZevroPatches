@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### ChatGPT
+
+- **ChatGPT - Custom dark theme:** New experimental patch, off by default. Replaces the dark gray backgrounds and surfaces of ChatGPT's dark theme with colors you choose, for example pure black. Screens that are not built with Valdi keep their colors.
+
 ## [1.5.5](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.5) (2026-12-05)
 
 ### Duolingo
