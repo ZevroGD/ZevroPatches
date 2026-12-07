@@ -11,7 +11,6 @@ Zevro Patches is a [Morphe](https://github.com/MorpheApp) patch bundle (Kotlin, 
 | Duolingo | `com.duolingo` | `6.98.4 (2463)` | 9 |
 | Organic Maps | `app.organicmaps` | all versions with the supported map toolbar layout | 1 |
 | Acode | `com.foxdebug.acode` | `1.13.5` (stable, Cordova-based only) | 1 |
-| ChatGPT | `com.openai.chatgpt` | `1.2026.335` | 1 |
 
 Treat the counts as a snapshot. The truth is the patch sources and `patches-list.json`.
 
@@ -136,15 +135,6 @@ One patch ("Hide Organic Maps help button"). Compatibility has no version list.
   - Match identifiers with wildcards (`\w+`) and back-references, because minified names change between builds.
   - Verify the transformed bundle with `node --check` against the real `main.js` from the release APK.
 - Acode saves its settings (including the quick-tools layout) to `settings.json` on first launch, so changing a built-in default only affects fresh installs.
-
-### ChatGPT (`1.2026.335`)
-
-One experimental patch, "Custom dark theme" (off by default).
-
-- **Where the colors live.** ChatGPT's interface is mostly Valdi. The theme tokens are plain hex strings inside `assets/oai_core.valdimodule` (the `oai-light` and `oai-dark` sets), `valdi_ui_theme` (`light-dark(light, dark)` strings), `widgets` and `dil_generated_components`. Each `.valdimodule` is a single zstd frame, and the contents are compiled bytecode with length-prefixed strings.
-- **Why equal length.** The patch replaces 7 character colors with 7 character colors, so no offset or length prefix changes. Constants are de-duplicated per module, so one string can serve several tokens, and the patch cannot tell the light use from the dark use of the same string. The mapping from color to token is inferred from ChatGPT's known dark palette and from the order of the strings, and has not been verified on a device.
-- **Zstd.** `patches/src/main/java/.../chatgpt/Zstd.java` is a dependency-free zstd reader and a raw-block writer. It was checked byte for byte against the reference decoder (python `zstandard`) on all 114 modules of this version and on generated samples. There is no unit test for it, because the test setup keeps compiled patch classes off the test classpath, so re-run that comparison by hand after changing it. The writer stores blocks uncompressed, so patched modules are larger than the originals.
-- **Not covered.** Parts of the app drawn with Compose or Android views keep their colors.
 
 ## 10. Licensing and attribution
 

@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### ChatGPT
+
+- **ChatGPT - Custom dark theme:** Removes this patch.
+
 ## [1.5.6-dev.1](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.1) (2026-12-06)
 
 ### ChatGPT
