@@ -340,7 +340,7 @@
     },
     {
       "name": "Spectrogram (experimental)",
-      "description": "Adds a floating button that opens a live scrolling spectrogram page.",
+      "description": "Adds a button to the player's top bar that opens a live scrolling spectrogram page.",
       "category": null,
       "default": true,
       "compatiblePackages": [
@@ -354,7 +354,7 @@
           "formFactor": null,
           "targets": [
             {
-              "version": null,
+              "version": "9.35.54",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

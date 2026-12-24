@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### YouTube Music
+
+- **YouTube Music - Spectrogram (experimental):** The ≋ button now sits in the player's top bar left of the ⋮ menu. The patch supports only YouTube Music 9.35.54.
+
 ## [1.5.6-dev.5](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.5) (2026-12-24)
 
 ### YouTube Music

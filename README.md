@@ -11,7 +11,7 @@ Community-made [Morphe](https://github.com/MorpheApp) patches for Android apps.
 | [Duolingo](#duolingo) | `com.duolingo` | `6.98.4 (2463)` | 9 |
 | [Organic Maps](#organic-maps) | `app.organicmaps` | All versions with the supported map toolbar layout | 1 |
 | [Acode](#acode) | `com.foxdebug.acode` | `1.13.5` (stable) | 1 |
-| [YouTube Music](#youtube-music) | `com.google.android.apps.youtube.music` | Not pinned (experimental) | 1 |
+| [YouTube Music](#youtube-music) | `com.google.android.apps.youtube.music` | `9.35.54` | 1 |
 
 12 patches in total. Patches that are off by default are marked in the **Default** column.
 
@@ -120,8 +120,8 @@ Contributors and AI agents should read [AGENTS.md](AGENTS.md) first. It covers t
 
 ## YouTube Music
 
-**Package:** `com.google.android.apps.youtube.music`
+**Package:** `com.google.android.apps.youtube.music` · **Supported version:** `9.35.54`
 
 | Patch | What it does | Default |
 |---|---|---|
-| Spectrogram (experimental) | A draggable ≋ button opens a full screen live spectrogram with presets, playback buttons and settings. | On |
+| Spectrogram (experimental) | A ≋ button left of the player's ⋮ menu opens a full screen live spectrogram with presets, playback buttons and settings. | On |

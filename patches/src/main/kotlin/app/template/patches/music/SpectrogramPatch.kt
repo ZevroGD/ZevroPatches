@@ -3,6 +3,7 @@ package app.template.patches.music
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.Method
@@ -18,6 +19,7 @@ private const val AUDIO_TRACK = "Landroid/media/AudioTrack;"
 private val musicCompatibility = Compatibility(
     name = "YouTube Music",
     packageName = "com.google.android.apps.youtube.music",
+    targets = listOf(AppTarget(version = "9.35.54")),
 )
 
 private object MusicActivityOnCreateFingerprint : Fingerprint(
@@ -36,7 +38,7 @@ private fun Method.writesAudio() =
 
 val musicSpectrogramPatch = bytecodePatch(
     name = "Spectrogram (experimental)",
-    description = "Adds a floating button that opens a live scrolling spectrogram page.",
+    description = "Adds a button to the player's top bar that opens a live scrolling spectrogram page.",
 ) {
     compatibleWith(musicCompatibility)
     extendWith("extensions/spectrogram.mpe")
