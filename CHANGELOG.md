@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.5.6-dev.3](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.3) (2026-12-24)
+
 ### YouTube Music
 
 - **YouTube Music - Spectrogram (experimental):** New patch. A ≋ button shows a live scrolling spectrogram with pinch zoom and long-press settings.
