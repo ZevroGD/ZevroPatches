@@ -36,7 +36,7 @@ private fun Method.writesAudio() =
 
 val musicSpectrogramPatch = bytecodePatch(
     name = "Spectrogram (experimental)",
-    description = "Adds a button that shows a live scrolling spectrogram. Pinch to zoom, long press for settings.",
+    description = "Adds a button next to the player menu that opens a live scrolling spectrogram page.",
 ) {
     compatibleWith(musicCompatibility)
     extendWith("extensions/spectrogram.mpe")

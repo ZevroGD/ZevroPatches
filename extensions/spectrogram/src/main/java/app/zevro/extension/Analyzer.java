@@ -2,18 +2,19 @@ package app.zevro.extension;
 
 /** Turns samples into dB columns, kept in a ring buffer. */
 final class Analyzer {
-    static final int COLUMNS = 1500;
-    static final float[][] history = new float[COLUMNS][];
+    static final int COLUMNS = 6000;
+    static final byte[][] history = new byte[COLUMNS][];
     static final long[] times = new long[COLUMNS];
     static volatile int count;
     static volatile int rate;
-    static volatile int fftSize = 2048;
-    static volatile int hop = 1024;
+    static volatile int fftSize = 4096;
+    static volatile int hop = 512;
     static volatile boolean enabled;
 
-    private static float[] ring = new float[2048];
+    private static float[] ring = new float[4096];
     private static int position, pending;
-    private static long clock;
+    private static double clock;
+    static volatile long latest;
 
     static synchronized void add(float sample, int sampleRate) {
         if (!enabled) return;
@@ -29,7 +30,7 @@ final class Analyzer {
 
         // Audio arrives in bursts, so space the columns by audio time, not arrival time.
         long now = System.currentTimeMillis();
-        clock += hop * 1000L / sampleRate;
+        clock += hop * 1000.0 / sampleRate;
         if (clock < now - 100 || clock > now + 3000) clock = now;
 
         int n = ring.length;
@@ -39,14 +40,16 @@ final class Analyzer {
             re[i] = (float) (ring[(position + i) % n] * window);
         }
         fft(re, im);
-        float[] db = new float[n / 2];
+        byte[] db = new byte[n / 2]; // half dB steps above -120 dB
         for (int i = 0; i < n / 2; i++) {
             double magnitude = Math.hypot(re[i], im[i]) * 4 / n;
-            db[i] = (float) (20 * Math.log10(magnitude + 1e-9));
+            double level = (20 * Math.log10(magnitude + 1e-9) + 120) * 2;
+            db[i] = (byte) Math.max(0, Math.min(255, level));
         }
         int slot = count % COLUMNS;
         history[slot] = db;
-        times[slot] = clock;
+        times[slot] = (long) clock;
+        latest = (long) clock;
         count++;
     }
 
