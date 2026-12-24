@@ -18,6 +18,13 @@ plugins {
     id("app.morphe.patches") version "2.1.0"
 }
 
+settings {
+    extensions {
+        defaultNamespace = "app.zevro.extension"
+        proguardFiles(rootProject.projectDir.resolve("extensions/proguard-rules.pro").toString())
+    }
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
