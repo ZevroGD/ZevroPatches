@@ -340,7 +340,7 @@
     },
     {
       "name": "Spectrogram (experimental)",
-      "description": "Adds a button next to the player menu that opens a live scrolling spectrogram page.",
+      "description": "Adds a floating button that opens a live scrolling spectrogram page.",
       "category": null,
       "default": true,
       "compatiblePackages": [

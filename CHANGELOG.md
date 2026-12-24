@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### YouTube Music
+
+- **YouTube Music - Spectrogram (experimental):** Fixes the missing ≋ button. It is now a draggable floating button.
+
 ## [1.5.6-dev.4](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.4) (2026-12-24)
 
 ### YouTube Music

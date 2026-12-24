@@ -124,4 +124,4 @@ Contributors and AI agents should read [AGENTS.md](AGENTS.md) first. It covers t
 
 | Patch | What it does | Default |
 |---|---|---|
-| Spectrogram (experimental) | A ≋ button next to the player menu opens a full screen live spectrogram with presets, playback buttons and settings. | On |
+| Spectrogram (experimental) | A draggable ≋ button opens a full screen live spectrogram with presets, playback buttons and settings. | On |
