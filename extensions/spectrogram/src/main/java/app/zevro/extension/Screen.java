@@ -73,7 +73,7 @@ final class Screen {
 
         dialog.setContentView(root);
         dialog.setOnDismissListener(d -> {
-            Analyzer.enabled = false;
+            Analyzer.stop();
             settings.save();
         });
         Analyzer.enabled = true;
@@ -147,8 +147,8 @@ final class Screen {
                 settings.size == 1024 ? 0 : settings.size == 8192 ? 2 : 1, i -> settings.setSize(sizes[i]));
         slider(p -> "Quiet sounds: " + (p < 20 ? "hidden" : p < 45 ? "normal" : "boosted"), 60,
                 -settings.floor - 50, p -> settings.floor = -50 - p);
-        slider(p -> "Delay picture to match the sound: " + p * 50 + " ms", 20, settings.delay / 50,
-                p -> settings.delay = p * 50);
+        slider(p -> "Fine-tune sync (+ shows the picture later): " + (p - 10) * 50 + " ms", 20,
+                settings.delay / 50 + 10, p -> settings.delay = (p - 10) * 50);
         title("Gestures: pinch sideways for time, up and down for pitch. Drag to move. Double tap resets pitch.");
         LinearLayout reset = row();
         addChip(reset, chip("Reset all settings", false, v -> {

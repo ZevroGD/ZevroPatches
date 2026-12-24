@@ -29,12 +29,12 @@ private object MusicActivityOnCreateFingerprint : Fingerprint(
     parameters = listOf("Landroid/os/Bundle;"),
 )
 
-private fun Instruction.audioTrackWrite(): MethodReference? =
+private fun Instruction.audioTrackCall(): MethodReference? =
     ((this as? ReferenceInstruction)?.reference as? MethodReference)
-        ?.takeIf { it.definingClass == AUDIO_TRACK && it.name == "write" }
+        ?.takeIf { it.definingClass == AUDIO_TRACK && it.name in setOf("write", "flush", "stop") }
 
-private fun Method.writesAudio() =
-    implementation?.instructions?.any { it.audioTrackWrite() != null } == true
+private fun Method.usesAudio() =
+    implementation?.instructions?.any { it.audioTrackCall() != null } == true
 
 val musicSpectrogramPatch = bytecodePatch(
     name = "Spectrogram (experimental)",
@@ -47,16 +47,16 @@ val musicSpectrogramPatch = bytecodePatch(
         // AudioTrack is a framework class, so its calls can be found without obfuscated names.
         val classes = buildList {
             classDefForEach { classDef ->
-                if (!classDef.type.startsWith(EXTENSION) && classDef.methods.any { it.writesAudio() }) add(classDef)
+                if (!classDef.type.startsWith(EXTENSION) && classDef.methods.any { it.usesAudio() }) add(classDef)
             }
         }
         var replaced = 0
 
         classes.forEach { classDef ->
-            mutableClassDefBy(classDef).methods.filter { it.writesAudio() }.forEach { method ->
+            mutableClassDefBy(classDef).methods.filter { it.usesAudio() }.forEach { method ->
                 method.implementation!!.instructions.toList().forEachIndexed { index, instruction ->
-                    val reference = instruction.audioTrackWrite() ?: return@forEachIndexed
-                    val target = "${EXTENSION}Tap;->write($AUDIO_TRACK" +
+                    val reference = instruction.audioTrackCall() ?: return@forEachIndexed
+                    val target = "${EXTENSION}Tap;->${reference.name}($AUDIO_TRACK" +
                         reference.parameterTypes.joinToString("") + ")" + reference.returnType
 
                     val smali = when (instruction) {
@@ -78,7 +78,7 @@ val musicSpectrogramPatch = bytecodePatch(
                 }
             }
         }
-        check(replaced > 0) { "No AudioTrack.write calls found." }
+        check(replaced > 0) { "No AudioTrack calls found." }
 
         MusicActivityOnCreateFingerprint.method.addInstructions(
             0,

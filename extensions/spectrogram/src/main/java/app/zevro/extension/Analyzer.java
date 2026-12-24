@@ -16,6 +16,30 @@ final class Analyzer {
     private static double clock;
     static volatile long latest;
 
+    /** Sets when the next sample will be heard. */
+    static synchronized void begin(double heardAt) {
+        clock = heardAt;
+    }
+
+    /** After a seek or stop, removes columns of audio that will never play. */
+    static synchronized void dropUnheard() {
+        long now = System.currentTimeMillis();
+        while (count > 0 && times[(count - 1) % COLUMNS] > now) count--;
+        latest = count > 0 ? times[(count - 1) % COLUMNS] : 0;
+        pending = 0;
+        java.util.Arrays.fill(ring, 0);
+    }
+
+    /** Stops all analysis and frees the picture. */
+    static synchronized void stop() {
+        enabled = false;
+        count = 0;
+        latest = 0;
+        pending = 0;
+        java.util.Arrays.fill(ring, 0);
+        java.util.Arrays.fill(history, null);
+    }
+
     static synchronized void add(float sample, int sampleRate) {
         if (!enabled) return;
         if (ring.length != fftSize) {
@@ -23,15 +47,11 @@ final class Analyzer {
             position = 0;
         }
         rate = sampleRate;
+        clock += 1000.0 / sampleRate;
         ring[position] = sample;
         position = (position + 1) % ring.length;
         if (++pending < hop) return;
         pending = 0;
-
-        // Audio arrives in bursts, so space the columns by audio time, not arrival time.
-        long now = System.currentTimeMillis();
-        clock += hop * 1000.0 / sampleRate;
-        if (clock < now - 100 || clock > now + 3000) clock = now;
 
         int n = ring.length;
         float[] re = new float[n], im = new float[n];

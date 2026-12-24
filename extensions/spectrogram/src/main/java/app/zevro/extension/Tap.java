@@ -1,12 +1,21 @@
 package app.zevro.extension;
 
+import android.media.AudioTimestamp;
 import android.media.AudioTrack;
+import android.util.Log;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /** Stands in for AudioTrack.write: writes first, then copies what was accepted. */
 @SuppressWarnings("unused")
 public final class Tap {
+    private static final String TAG = "ZevroSpectrogram";
+
+    /** Frames written per track since its last flush or stop. Counted even while closed, it is cheap. */
+    private static final Map<AudioTrack, long[]> written = new WeakHashMap<>();
+
     public static int write(AudioTrack t, byte[] d, int off, int len) {
         int n = t.write(d, off, len);
         if (n > 0) feed(t, ByteBuffer.wrap(d, off, n));
@@ -34,15 +43,63 @@ public final class Tap {
     public static int write(AudioTrack t, float[] d, int off, int len, int mode) {
         int n = t.write(d, off, len, mode);
         try {
-            int ch = t.getChannelCount();
-            for (int i = off; i + ch <= off + n; i += ch) {
-                float sum = 0;
-                for (int c = 0; c < ch; c++) sum += d[i + c];
-                Analyzer.add(sum / ch, t.getSampleRate());
+            if (n > 0) {
+                int ch = t.getChannelCount();
+                if (count(t, n / ch)) {
+                    for (int i = off; i + ch <= off + n; i += ch) {
+                        float sum = 0;
+                        for (int c = 0; c < ch; c++) sum += d[i + c];
+                        Analyzer.add(sum / ch, t.getSampleRate());
+                    }
+                }
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.w(TAG, "Could not read audio", e);
         }
         return n;
+    }
+
+    public static void flush(AudioTrack t) {
+        t.flush();
+        forget(t);
+    }
+
+    public static void stop(AudioTrack t) {
+        t.stop();
+        forget(t);
+    }
+
+    private static void forget(AudioTrack t) {
+        synchronized (written) {
+            written.remove(t);
+        }
+        Analyzer.dropUnheard();
+    }
+
+    /** Counts the frames and, while the page is open, tells the analyzer when they will be heard. */
+    private static boolean count(AudioTrack t, int frames) {
+        long total;
+        synchronized (written) {
+            long[] entry = written.get(t);
+            if (entry == null) written.put(t, entry = new long[1]);
+            total = entry[0] += frames;
+        }
+        if (!Analyzer.enabled) return false;
+
+        int rate = t.getSampleRate();
+        long nanos = System.nanoTime();
+        AudioTimestamp stamp = new AudioTimestamp();
+        double heard;
+        // A recent timestamp includes the output latency, the playback position does not.
+        if (t.getTimestamp(stamp) && nanos - stamp.nanoTime < 1_000_000_000L) {
+            heard = stamp.framePosition + (nanos - stamp.nanoTime) * 1e-9 * rate;
+        } else {
+            heard = t.getPlaybackHeadPosition() & 0xffffffffL;
+        }
+        double queued = (total - heard) / rate;
+        if (queued < 0 || queued > 3) queued = 0.2;
+        Analyzer.begin(System.currentTimeMillis() + (queued - (double) frames / rate) * 1000);
+        return true;
     }
 
     public static int write(AudioTrack t, ByteBuffer d, int size, int mode) {
@@ -71,12 +128,14 @@ public final class Tap {
     private static void feed(AudioTrack t, short[] d, int off, int n) {
         try {
             int ch = t.getChannelCount();
+            if (!count(t, n / ch)) return;
             for (int i = off; i + ch <= off + n; i += ch) {
                 float sum = 0;
                 for (int c = 0; c < ch; c++) sum += d[i + c] / 32768f;
                 Analyzer.add(sum / ch, t.getSampleRate());
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.w(TAG, "Could not read audio", e);
         }
     }
 
@@ -86,6 +145,7 @@ public final class Tap {
             int ch = t.getChannelCount();
             int width = encoding == 2 ? 2 : encoding == 4 || encoding == 22 ? 4 : encoding == 21 ? 3 : 0;
             if (width == 0) return; // compressed or 8-bit
+            if (!count(t, b.remaining() / (width * ch))) return;
             b.order(ByteOrder.LITTLE_ENDIAN);
             while (b.remaining() >= width * ch) {
                 float sum = 0;
@@ -100,7 +160,8 @@ public final class Tap {
                 }
                 Analyzer.add(sum / ch, t.getSampleRate());
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Log.w(TAG, "Could not read audio", e);
         }
     }
 }

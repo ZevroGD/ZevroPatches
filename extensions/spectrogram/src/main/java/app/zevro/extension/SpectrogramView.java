@@ -60,14 +60,10 @@ final class SpectrogramView extends View {
             if (zoomingTime) {
                 settings.seconds = Settings.clamp(startSeconds * factor, 2, 30);
             } else {
-                double middle = Math.sqrt(startLow * startHigh);
-                double half = Math.pow(startHigh / startLow, factor / 2);
-                settings.setRange((float) (middle / half), (float) (middle * half));
+                zoomPitch(factor, Settings.clamp(1 - (e.getY(0) + e.getY(1)) / 2 / getHeight(), 0, 1));
             }
         } else if (action == MotionEvent.ACTION_MOVE && lastY >= 0) {
-            double shift = Math.pow(settings.maxHz / settings.minHz, (e.getY() - lastY) / getHeight());
-            float low = (float) (settings.minHz * shift), high = (float) (settings.maxHz * shift);
-            if (low >= 20 && high <= 22000) settings.setRange(low, high);
+            pan((e.getY() - lastY) / getHeight());
             lastY = e.getY();
         } else if (action == MotionEvent.ACTION_POINTER_UP) {
             lastY = -1; // no jump when one finger stays down
@@ -75,6 +71,41 @@ final class SpectrogramView extends View {
             settings.save();
         }
         return true;
+    }
+
+    /** Zooms around the frequency at the given height, which stays under the fingers. */
+    private void zoomPitch(float factor, float at) {
+        if (settings.log) {
+            double ratio = Math.max(1.5, Math.min(1100, Math.pow(startHigh / startLow, factor)));
+            double anchor = startLow * Math.pow(startHigh / startLow, at);
+            double low = Math.max(20, Math.min(22000 / ratio, anchor / Math.pow(ratio, at)));
+            settings.setRange((float) low, (float) (low * ratio));
+        } else {
+            float width = Settings.clamp((startHigh - startLow) * factor, 200, 21980);
+            float anchor = startLow + (startHigh - startLow) * at;
+            float low = Settings.clamp(anchor - width * at, 20, 22000 - width);
+            settings.setRange(low, low + width);
+        }
+    }
+
+    /** Moves the range by a fraction of the height without changing the zoom. */
+    private void pan(float amount) {
+        if (settings.log) {
+            double ratio = settings.maxHz / settings.minHz;
+            double low = Math.max(20, Math.min(22000 / ratio, settings.minHz * Math.pow(ratio, amount)));
+            settings.setRange((float) low, (float) (low * ratio));
+        } else {
+            float width = settings.maxHz - settings.minHz;
+            float low = Settings.clamp(settings.minHz + width * amount, 20, 22000 - width);
+            settings.setRange(low, low + width);
+        }
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        // No analysis while the app is in the background.
+        Analyzer.enabled = visibility == VISIBLE;
     }
 
     private float span(MotionEvent e) {

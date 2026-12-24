@@ -20,14 +20,14 @@ final class Settings {
         seconds = prefs.getFloat("seconds", 8);
         palette = prefs.getInt("palette", 0);
         floor = prefs.getInt("floor", -80);
-        delay = prefs.getInt("delay", 200);
+        delay = prefs.getInt("sync", 0);
         log = prefs.getBoolean("log", true);
         setSize(prefs.getInt("size", 4096));
     }
 
     void save() {
         prefs.edit().putFloat("minHz", minHz).putFloat("maxHz", maxHz).putFloat("seconds", seconds)
-                .putInt("palette", palette).putInt("floor", floor).putInt("delay", delay)
+                .putInt("palette", palette).putInt("floor", floor).putInt("sync", delay)
                 .putBoolean("log", log).putInt("size", size).apply();
     }
 
@@ -51,7 +51,7 @@ final class Settings {
     void setRange(float low, float high) {
         low = clamp(low, 20, 20000);
         high = clamp(high, 100, 22000);
-        if (high / low < 1.5f) return;
+        if (high - low < 100) return;
         minHz = low;
         maxHz = high;
     }
