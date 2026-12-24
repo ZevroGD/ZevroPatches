@@ -4,6 +4,10 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+### YouTube Music
+
+- **YouTube Music - Spectrogram (experimental):** Restyled the spectrogram page and fixed the button squeezing the song/video switch.
+
 ## [1.5.6-dev.6](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.6) (2026-12-24)
 
 ### YouTube Music

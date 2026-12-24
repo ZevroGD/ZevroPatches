@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.view.MotionEvent;
 import android.view.View;
@@ -23,6 +24,9 @@ final class SpectrogramView extends View {
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Rect target = new Rect();
     private final Settings settings;
+    private final Path clip = new Path();
+    private final Paint grid = new Paint();
+    private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private boolean zoomingTime;
     private float startSpan, startSeconds, startLow, startHigh, lastY;
@@ -33,7 +37,8 @@ final class SpectrogramView extends View {
         this.settings = settings;
         text.setColor(Color.WHITE);
         text.setTextSize(11 * getResources().getDisplayMetrics().density);
-        text.setShadowLayer(3, 0, 0, Color.BLACK);
+        grid.setColor(0x33FFFFFF);
+        shade.setColor(0x99000000);
     }
 
     @Override
@@ -137,18 +142,31 @@ final class SpectrogramView extends View {
         }
         bitmap.setPixels(pixels, 0, W, 0, 0, W, H);
         target.set(0, 0, getWidth(), getHeight());
+        float dp = getResources().getDisplayMetrics().density;
+        clip.reset();
+        clip.addRoundRect(0, 0, getWidth(), getHeight(), 16 * dp, 16 * dp, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(clip);
         canvas.drawBitmap(bitmap, null, target, paint);
 
-        float line = text.getTextSize();
-        for (int i = 0; i <= 4; i++) {
+        for (int i = 1; i <= 3; i++) {
             float hz = hzAt(i / 4f);
             String label = hz >= 1000 ? Math.round(hz / 100) / 10f + " kHz" : (int) hz + " Hz";
-            float y = Settings.clamp(getHeight() * (1 - i / 4f) + line / 3, line, getHeight() - line - 6);
-            canvas.drawText(label, 6, y, text);
+            float y = getHeight() * (1 - i / 4f);
+            canvas.drawRect(0, y, getWidth(), y + 1, grid);
+            tag(canvas, label, 8 * dp, y, dp);
         }
-        canvas.drawText("-" + Math.round(settings.seconds) + " s", 6, getHeight() - 4, text);
-        canvas.drawText("now", getWidth() - text.measureText("now") - 6, getHeight() - 4, text);
-        if (count == 0) canvas.drawText("Play or restart a song", getWidth() / 4f, getHeight() / 2f, text);
+        tag(canvas, "-" + Math.round(settings.seconds) + " s", 8 * dp, getHeight() - 16 * dp, dp);
+        tag(canvas, "now", getWidth() - text.measureText("now") - 14 * dp, getHeight() - 16 * dp, dp);
+        if (count == 0) tag(canvas, "Play or restart a song", getWidth() / 4f, getHeight() / 2f, dp);
+        canvas.restore();
         postInvalidateDelayed(33);
+    }
+
+    /** A label on a dark rounded background, centered on y. */
+    private void tag(Canvas canvas, String value, float x, float y, float dp) {
+        float half = text.getTextSize() / 2 + 3 * dp;
+        canvas.drawRoundRect(x, y - half, x + text.measureText(value) + 12 * dp, y + half, half, half, shade);
+        canvas.drawText(value, x + 6 * dp, y + text.getTextSize() * 0.35f, text);
     }
 }

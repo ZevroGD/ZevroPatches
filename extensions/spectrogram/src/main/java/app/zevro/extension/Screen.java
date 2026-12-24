@@ -3,12 +3,16 @@ package app.zevro.extension;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.Button;
+import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -23,6 +27,7 @@ final class Screen {
     private final Settings settings;
     private final LinearLayout bottom;
     private boolean showingSettings;
+    private ScrollView scroll;
 
     private Screen(Activity activity) {
         this.activity = activity;
@@ -41,20 +46,29 @@ final class Screen {
         root.setFitsSystemWindows(true);
 
         LinearLayout bar = row();
-        add(bar, button("\u2715  Close", v -> dialog.dismiss()), 0);
-        bar.addView(new View(activity), new LinearLayout.LayoutParams(0, 1, 1));
-        add(bar, button("Settings", v -> {
+        bar.setPadding(dp(8), dp(4), dp(8), dp(4));
+        bar.addView(icon(Icon.DOWN, "Close", v -> dialog.dismiss()), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView heading = new TextView(activity);
+        heading.setText("Spectrogram");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(17);
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        heading.setGravity(Gravity.CENTER);
+        bar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
+        bar.addView(icon(Icon.SLIDERS, "Settings", v -> {
             showingSettings = !showingSettings;
-            ((Button) v).setText(showingSettings ? "Done" : "Settings");
             fillBottom();
-        }), 0);
+        }), new LinearLayout.LayoutParams(dp(48), dp(48)));
         root.addView(bar);
-        root.addView(new SpectrogramView(activity, settings), new LinearLayout.LayoutParams(-1, 0, 1));
 
-        ScrollView scroll = new ScrollView(activity);
+        LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(-1, 0, 1);
+        picture.setMargins(dp(12), 0, dp(12), dp(8));
+        root.addView(new SpectrogramView(activity, settings), picture);
+
+        scroll = new ScrollView(activity);
+        bottom.setPadding(dp(16), 0, dp(16), dp(12));
         scroll.addView(bottom);
-        int height = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.28f);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, height));
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
         fillBottom();
 
         dialog.setContentView(root);
@@ -69,26 +83,57 @@ final class Screen {
 
     private void fillBottom() {
         bottom.removeAllViews();
+        // The settings are longer than the controls, so they get a fixed height and scroll.
+        ViewGroup.LayoutParams params = scroll.getLayoutParams();
+        params.height = showingSettings
+                ? (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.42f) : -2;
+        scroll.setLayoutParams(params);
         if (showingSettings) fillSettings();
         else fillControls();
     }
 
     private void fillControls() {
-        title("Show");
         LinearLayout presets = row();
         String[] names = {"Everything", "Bass", "Voice"};
+        float[][] ranges = {{40, 16000}, {30, 400}, {150, 5000}};
         for (int i = 0; i < names.length; i++) {
             int which = i;
-            add(presets, button(names[i], v -> settings.preset(which)), 1);
+            boolean selected = settings.minHz == ranges[i][0] && settings.maxHz == ranges[i][1];
+            addChip(presets, chip(names[i], selected, v -> {
+                settings.preset(which);
+                fillBottom();
+            }));
         }
         bottom.addView(presets);
-        slider(p -> "Time on screen: " + (p + 2) + " s", 28, Math.round(settings.seconds) - 2,
+        slider(p -> "Time on screen  \u00b7  " + (p + 2) + " s", 28, Math.round(settings.seconds) - 2,
                 p -> settings.seconds = p + 2);
 
+        AudioManager audio = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
         LinearLayout media = row();
-        add(media, button("\u23EE", v -> key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)), 1);
-        add(media, button("\u23EF", v -> key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)), 1);
-        add(media, button("\u23ED", v -> key(KeyEvent.KEYCODE_MEDIA_NEXT)), 1);
+        media.setGravity(Gravity.CENTER);
+        media.addView(icon(Icon.PREVIOUS, "Previous", v -> key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)),
+                new LinearLayout.LayoutParams(dp(64), dp(64)));
+
+        Icon state = new Icon(audio.isMusicActive() ? Icon.PAUSE : Icon.PLAY, Color.BLACK);
+        ImageView play = icon(Icon.PLAY, "Play or pause", v -> key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        play.setImageDrawable(state);
+        play.setBackground(rounded(Color.WHITE, 36));
+        LinearLayout.LayoutParams middle = new LinearLayout.LayoutParams(dp(68), dp(68));
+        middle.setMargins(dp(32), dp(4), dp(32), 0);
+        media.addView(play, middle);
+        // Playback can also change from a headset or the end of a song.
+        play.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!play.isAttachedToWindow()) return;
+                state.type = audio.isMusicActive() ? Icon.PAUSE : Icon.PLAY;
+                state.invalidateSelf();
+                play.postDelayed(this, 300);
+            }
+        });
+
+        media.addView(icon(Icon.NEXT, "Next", v -> key(KeyEvent.KEYCODE_MEDIA_NEXT)),
+                new LinearLayout.LayoutParams(dp(64), dp(64)));
         bottom.addView(media);
     }
 
@@ -105,10 +150,12 @@ final class Screen {
         slider(p -> "Delay picture to match the sound: " + p * 50 + " ms", 20, settings.delay / 50,
                 p -> settings.delay = p * 50);
         title("Gestures: pinch sideways for time, up and down for pitch. Drag to move. Double tap resets pitch.");
-        bottom.addView(button("Reset all settings", v -> {
+        LinearLayout reset = row();
+        addChip(reset, chip("Reset all settings", false, v -> {
             settings.reset();
             fillBottom();
         }));
+        bottom.addView(reset);
     }
 
     private void choice(String label, String[] names, int selected, IntConsumer onPick) {
@@ -116,14 +163,11 @@ final class Screen {
         LinearLayout row = row();
         for (int i = 0; i < names.length; i++) {
             int which = i;
-            Button button = button(names[i], v -> {
+            addChip(row, chip(names[i], i == selected, v -> {
                 onPick.accept(which);
                 settings.save();
                 fillBottom();
-            });
-            button.setTextColor(i == selected ? Color.BLACK : Color.WHITE);
-            button.getBackground().setTint(i == selected ? Color.WHITE : 0xFF333333);
-            add(row, button, 1);
+            }));
         }
         bottom.addView(row);
     }
@@ -133,6 +177,10 @@ final class Screen {
         SeekBar bar = new SeekBar(activity);
         bar.setMax(max);
         bar.setProgress(value);
+        bar.setProgressTintList(ColorStateList.valueOf(Color.WHITE));
+        bar.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+        bar.setProgressBackgroundTintList(ColorStateList.valueOf(0xFF666666));
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
@@ -162,23 +210,47 @@ final class Screen {
     private TextView title(String value) {
         TextView view = new TextView(activity);
         view.setText(value);
-        view.setTextColor(0xFFBBBBBB);
-        view.setPadding(32, 20, 32, 4);
+        view.setTextColor(0xFFAAAAAA);
+        view.setPadding(dp(4), dp(14), dp(4), dp(4));
         bottom.addView(view);
         return view;
     }
 
-    private Button button(String label, View.OnClickListener listener) {
-        Button button = new Button(activity);
-        button.setText(label);
-        button.setAllCaps(false);
-        button.setTextColor(Color.WHITE);
-        button.setOnClickListener(listener);
-        return button;
+    private TextView chip(String label, boolean selected, View.OnClickListener listener) {
+        TextView chip = new TextView(activity);
+        chip.setText(label);
+        chip.setTextSize(14);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextColor(selected ? Color.BLACK : Color.WHITE);
+        chip.setBackground(rounded(selected ? Color.WHITE : 0xFF212121, 20));
+        chip.setOnClickListener(listener);
+        return chip;
     }
 
-    private static void add(LinearLayout row, View view, int weight) {
-        row.addView(view, new LinearLayout.LayoutParams(weight == 0 ? -2 : 0, -2, weight));
+    private void addChip(LinearLayout row, View chip) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(40), 1);
+        params.setMargins(dp(4), dp(4), dp(4), dp(4));
+        row.addView(chip, params);
+    }
+
+    private ImageView icon(int type, String description, View.OnClickListener listener) {
+        ImageView view = new ImageView(activity);
+        view.setImageDrawable(new Icon(type, Color.WHITE));
+        view.setPadding(dp(12), dp(12), dp(12), dp(12));
+        view.setContentDescription(description);
+        view.setOnClickListener(listener);
+        return view;
+    }
+
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return shape;
+    }
+
+    private int dp(int value) {
+        return (int) (value * activity.getResources().getDisplayMetrics().density);
     }
 
     private LinearLayout column() {
