@@ -1,17 +1,25 @@
 package app.zevro.extension;
 
+import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -21,18 +29,20 @@ import android.widget.TextView;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
-/** Full screen page: title bar, spectrogram, and either the controls or the settings below. */
+/**
+ * Full screen page: title bar, spectrogram, and either the playback buttons or the settings below.
+ * It slides up when opened and down when closed.
+ */
 final class Screen {
+    private static final int[] SIZES = {1024, 2048, 4096, 8192};
     private final Activity activity;
     private final Settings settings;
-    private final LinearLayout bottom;
-    private boolean showingSettings;
-    private ScrollView scroll;
+    private FrameLayout panel;
+    private boolean showingSettings, closing;
 
     private Screen(Activity activity) {
         this.activity = activity;
         settings = new Settings(activity);
-        bottom = column();
     }
 
     static void open(Activity activity) {
@@ -40,10 +50,37 @@ final class Screen {
     }
 
     private void show() {
-        Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
         LinearLayout root = column();
         root.setBackgroundColor(Color.BLACK);
         root.setFitsSystemWindows(true);
+        root.setVisibility(View.INVISIBLE);
+
+        // Both the close button and the back gesture end up in dismiss, which slides out first.
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar) {
+            @Override
+            public void dismiss() {
+                if (closing) return;
+                closing = true;
+                root.animate().translationY(root.getHeight()).setDuration(220)
+                        .setInterpolator(new AccelerateInterpolator(1.5f))
+                        .withEndAction(() -> {
+                            Analyzer.stop();
+                            settings.save();
+                            super.dismiss();
+                        });
+            }
+
+            @Override
+            public void cancel() {
+                dismiss();
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onBackPressed() {
+                dismiss();
+            }
+        };
 
         LinearLayout bar = row();
         bar.setPadding(dp(8), dp(4), dp(8), dp(4));
@@ -55,59 +92,57 @@ final class Screen {
         heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         heading.setGravity(Gravity.CENTER);
         bar.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-        bar.addView(icon(Icon.SLIDERS, "Settings", v -> {
-            showingSettings = !showingSettings;
-            fillBottom();
-        }), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        bar.addView(icon(Icon.SLIDERS, "Settings", v -> toggleSettings()),
+                new LinearLayout.LayoutParams(dp(48), dp(48)));
         root.addView(bar);
 
         LinearLayout.LayoutParams picture = new LinearLayout.LayoutParams(-1, 0, 1);
         picture.setMargins(dp(12), 0, dp(12), dp(8));
         root.addView(new SpectrogramView(activity, settings), picture);
 
-        scroll = new ScrollView(activity);
-        bottom.setPadding(dp(16), 0, dp(16), dp(12));
-        scroll.addView(bottom);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
-        fillBottom();
+        panel = new FrameLayout(activity);
+        panel.addView(controls());
+        root.addView(panel, new LinearLayout.LayoutParams(-1, dp(104)));
 
         dialog.setContentView(root);
-        dialog.setOnDismissListener(d -> {
-            Analyzer.stop();
-            settings.save();
-        });
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        window.setWindowAnimations(0);
+        window.setDimAmount(0);
         Analyzer.enabled = true;
         dialog.show();
-        dialog.getWindow().setLayout(-1, -1);
+        window.setLayout(-1, -1);
+        root.post(() -> {
+            root.setTranslationY(root.getHeight());
+            root.setVisibility(View.VISIBLE);
+            root.animate().translationY(0).setDuration(300).setInterpolator(new DecelerateInterpolator(2));
+        });
     }
 
-    private void fillBottom() {
-        bottom.removeAllViews();
-        // The settings are longer than the controls, so they get a fixed height and scroll.
-        ViewGroup.LayoutParams params = scroll.getLayoutParams();
-        params.height = showingSettings
-                ? (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.42f) : -2;
-        scroll.setLayoutParams(params);
-        if (showingSettings) fillSettings();
-        else fillControls();
+    /** Grows or shrinks the lower panel while the new content fades and rises into it. */
+    private void toggleSettings() {
+        showingSettings = !showingSettings;
+        int target = showingSettings
+                ? (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.42f) : dp(104);
+        ValueAnimator height = ValueAnimator.ofInt(panel.getHeight(), target);
+        height.addUpdateListener(a -> {
+            ViewGroup.LayoutParams params = panel.getLayoutParams();
+            params.height = (int) a.getAnimatedValue();
+            panel.setLayoutParams(params);
+        });
+        height.setDuration(280);
+        height.setInterpolator(new DecelerateInterpolator(2));
+        height.start();
+
+        View next = showingSettings ? settingsList() : controls();
+        panel.removeAllViews();
+        panel.addView(next);
+        next.setAlpha(0);
+        next.setTranslationY(dp(24));
+        next.animate().alpha(1).translationY(0).setDuration(280).setInterpolator(new DecelerateInterpolator(2));
     }
 
-    private void fillControls() {
-        LinearLayout presets = row();
-        String[] names = {"Everything", "Bass", "Voice"};
-        float[][] ranges = {{40, 16000}, {30, 400}, {150, 5000}};
-        for (int i = 0; i < names.length; i++) {
-            int which = i;
-            boolean selected = settings.minHz == ranges[i][0] && settings.maxHz == ranges[i][1];
-            addChip(presets, chip(names[i], selected, v -> {
-                settings.preset(which);
-                fillBottom();
-            }));
-        }
-        bottom.addView(presets);
-        slider(p -> "Time on screen  \u00b7  " + (p + 2) + " s", 28, Math.round(settings.seconds) - 2,
-                p -> settings.seconds = p + 2);
-
+    private View controls() {
         AudioManager audio = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
         LinearLayout media = row();
         media.setGravity(Gravity.CENTER);
@@ -117,9 +152,10 @@ final class Screen {
         Icon state = new Icon(audio.isMusicActive() ? Icon.PAUSE : Icon.PLAY, Color.BLACK);
         ImageView play = icon(Icon.PLAY, "Play or pause", v -> key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         play.setImageDrawable(state);
-        play.setBackground(rounded(Color.WHITE, 36));
+        play.setPadding(dp(18), dp(18), dp(18), dp(18));
+        play.setBackground(rounded(Color.WHITE, 34));
         LinearLayout.LayoutParams middle = new LinearLayout.LayoutParams(dp(68), dp(68));
-        middle.setMargins(dp(32), dp(4), dp(32), 0);
+        middle.setMargins(dp(32), 0, dp(32), 0);
         media.addView(play, middle);
         // Playback can also change from a headset or the end of a song.
         play.post(new Runnable() {
@@ -128,52 +164,71 @@ final class Screen {
                 if (!play.isAttachedToWindow()) return;
                 state.type = audio.isMusicActive() ? Icon.PAUSE : Icon.PLAY;
                 state.invalidateSelf();
-                play.postDelayed(this, 300);
+                play.postDelayed(this, 200);
             }
         });
 
         media.addView(icon(Icon.NEXT, "Next", v -> key(KeyEvent.KEYCODE_MEDIA_NEXT)),
                 new LinearLayout.LayoutParams(dp(64), dp(64)));
-        bottom.addView(media);
+        media.setLayoutParams(new FrameLayout.LayoutParams(-1, dp(104)));
+        return media;
     }
 
-    private void fillSettings() {
-        choice("Colors", new String[]{"Fire", "Gray", "Blue-yellow"}, settings.palette,
+    private View settingsList() {
+        LinearLayout list = column();
+        list.setPadding(dp(16), 0, dp(16), dp(16));
+        choice(list, "Colors", new String[]{"Fire", "Gray", "Blue-yellow"}, settings.palette,
                 i -> settings.palette = i);
-        choice("Pitch spacing (musical gives bass more room)", new String[]{"Musical", "Even"},
-                settings.log ? 0 : 1, i -> settings.log = i == 0);
-        int[] sizes = {1024, 4096, 8192};
-        choice("Detail", new String[]{"Sharp beats", "Balanced", "Sharp notes"},
-                settings.size == 1024 ? 0 : settings.size == 8192 ? 2 : 1, i -> settings.setSize(sizes[i]));
-        slider(p -> "Quiet sounds: " + (p < 20 ? "hidden" : p < 45 ? "normal" : "boosted"), 60,
+        choice(list, "Pitch spacing", new String[]{"Musical", "Even"}, settings.log ? 0 : 1,
+                i -> settings.log = i == 0);
+        String[] quality = {"Low", "Medium", "High", "Maximum"};
+        int size = 2;
+        for (int i = 0; i < SIZES.length; i++) if (SIZES[i] == settings.size) size = i;
+        slider(list, p -> "Quality  \u00b7  " + quality[p], 3, size, p -> settings.setSize(SIZES[p]));
+        slider(list, p -> "Quiet sounds  \u00b7  " + (p < 20 ? "hidden" : p < 45 ? "normal" : "boosted"), 60,
                 -settings.floor - 50, p -> settings.floor = -50 - p);
-        slider(p -> "Fine-tune sync (+ shows the picture later): " + (p - 10) * 50 + " ms", 20,
-                settings.delay / 50 + 10, p -> settings.delay = (p - 10) * 50);
-        title("Gestures: pinch sideways for time, up and down for pitch. Drag to move. Double tap resets pitch.");
+        // Further ahead than -250 ms there is often no audio to draw yet.
+        slider(list, p -> "Sync  \u00b7  " + (p - 5) * 50 + " ms", 15, settings.delay / 50 + 5,
+                p -> settings.delay = (p - 5) * 50);
+
         LinearLayout reset = row();
         addChip(reset, chip("Reset all settings", false, v -> {
             settings.reset();
-            fillBottom();
+            refreshSettings();
         }));
-        bottom.addView(reset);
+        list.addView(reset);
+
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(list);
+        return scroll;
     }
 
-    private void choice(String label, String[] names, int selected, IntConsumer onPick) {
-        title(label);
+    /** Redraws the settings without animating and keeps the scroll position. */
+    private void refreshSettings() {
+        ScrollView old = (ScrollView) panel.getChildAt(0);
+        int y = old.getScrollY();
+        View next = settingsList();
+        panel.removeAllViews();
+        panel.addView(next);
+        next.post(() -> next.scrollTo(0, y));
+    }
+
+    private void choice(LinearLayout list, String label, String[] names, int selected, IntConsumer onPick) {
+        title(list, label);
         LinearLayout row = row();
         for (int i = 0; i < names.length; i++) {
             int which = i;
             addChip(row, chip(names[i], i == selected, v -> {
                 onPick.accept(which);
                 settings.save();
-                fillBottom();
+                refreshSettings();
             }));
         }
-        bottom.addView(row);
+        list.addView(row);
     }
 
-    private void slider(IntFunction<String> label, int max, int value, IntConsumer onChange) {
-        TextView title = title(label.apply(value));
+    private void slider(LinearLayout list, IntFunction<String> label, int max, int value, IntConsumer onChange) {
+        TextView title = title(list, label.apply(value));
         SeekBar bar = new SeekBar(activity);
         bar.setMax(max);
         bar.setProgress(value);
@@ -198,7 +253,7 @@ final class Screen {
                 settings.save();
             }
         });
-        bottom.addView(bar);
+        list.addView(bar);
     }
 
     private void key(int code) {
@@ -207,12 +262,12 @@ final class Screen {
         audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
     }
 
-    private TextView title(String value) {
+    private TextView title(LinearLayout list, String value) {
         TextView view = new TextView(activity);
         view.setText(value);
         view.setTextColor(0xFFAAAAAA);
         view.setPadding(dp(4), dp(14), dp(4), dp(4));
-        bottom.addView(view);
+        list.addView(view);
         return view;
     }
 
@@ -224,6 +279,7 @@ final class Screen {
         chip.setTextColor(selected ? Color.BLACK : Color.WHITE);
         chip.setBackground(rounded(selected ? Color.WHITE : 0xFF212121, 20));
         chip.setOnClickListener(listener);
+        pressable(chip);
         return chip;
     }
 
@@ -239,7 +295,21 @@ final class Screen {
         view.setPadding(dp(12), dp(12), dp(12), dp(12));
         view.setContentDescription(description);
         view.setOnClickListener(listener);
+        pressable(view);
         return view;
+    }
+
+    /** Shrinks a little while held down. */
+    @SuppressLint("ClickableViewAccessibility")
+    private static void pressable(View view) {
+        view.setOnTouchListener((v, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80);
+            else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1).scaleY(1).setDuration(150);
+            }
+            return false;
+        });
     }
 
     private GradientDrawable rounded(int color, int radius) {

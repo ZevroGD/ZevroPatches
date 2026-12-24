@@ -5,18 +5,19 @@ import android.content.SharedPreferences;
 
 final class Settings {
     private final SharedPreferences prefs;
+    static final float LOWEST = 20, HIGHEST = 24000;
     float minHz, maxHz, seconds;
     int palette, floor, delay, size;
     boolean log;
 
     Settings(Context context) {
-        prefs = context.getSharedPreferences("zevro_spectrogram_2", Context.MODE_PRIVATE);
+        prefs = context.getSharedPreferences("zevro_spectrogram_3", Context.MODE_PRIVATE);
         load();
     }
 
     private void load() {
-        minHz = prefs.getFloat("minHz", 40);
-        maxHz = prefs.getFloat("maxHz", 16000);
+        minHz = prefs.getFloat("minHz", LOWEST);
+        maxHz = prefs.getFloat("maxHz", HIGHEST);
         seconds = prefs.getFloat("seconds", 8);
         palette = prefs.getInt("palette", 0);
         floor = prefs.getInt("floor", -80);
@@ -42,15 +43,19 @@ final class Settings {
         Analyzer.hop = Math.max(256, value / 8);
     }
 
-    /** 0: everything, 1: bass, 2: voice. */
-    void preset(int which) {
-        setRange(which == 0 ? 40 : which == 1 ? 30 : 150, which == 0 ? 16000 : which == 1 ? 400 : 5000);
+    /** Half the sample rate, the highest pitch the audio can hold. */
+    static float top() {
+        return Analyzer.rate > 0 ? Analyzer.rate / 2f : HIGHEST;
+    }
+
+    void fullRange() {
+        setRange(LOWEST, HIGHEST);
         save();
     }
 
     void setRange(float low, float high) {
-        low = clamp(low, 20, 20000);
-        high = clamp(high, 100, 22000);
+        low = clamp(low, LOWEST, 20000);
+        high = clamp(high, 100, HIGHEST);
         if (high - low < 100) return;
         minHz = low;
         maxHz = high;

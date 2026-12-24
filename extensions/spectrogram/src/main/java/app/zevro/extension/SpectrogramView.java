@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
+import android.media.AudioManager;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -30,11 +31,13 @@ final class SpectrogramView extends View {
 
     private boolean zoomingTime;
     private float startSpan, startSeconds, startLow, startHigh, lastY;
-    private long lastTap;
+    private long lastTap, shown;
+    private final AudioManager audio;
 
     SpectrogramView(Context context, Settings settings) {
         super(context);
         this.settings = settings;
+        audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         text.setColor(Color.WHITE);
         text.setTextSize(11 * getResources().getDisplayMetrics().density);
         grid.setColor(0x33FFFFFF);
@@ -46,7 +49,7 @@ final class SpectrogramView extends View {
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             lastY = e.getY();
-            if (e.getEventTime() - lastTap < 300) settings.preset(0);
+            if (e.getEventTime() - lastTap < 300) settings.fullRange();
             lastTap = e.getEventTime();
         } else if (action == MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2) {
             // Decide the direction once, so it cannot flip in the middle of a pinch.
@@ -76,14 +79,14 @@ final class SpectrogramView extends View {
     /** Zooms around the frequency at the given height, which stays under the fingers. */
     private void zoomPitch(float factor, float at) {
         if (settings.log) {
-            double ratio = Math.max(1.5, Math.min(1100, Math.pow(startHigh / startLow, factor)));
+            double ratio = Math.max(1.5, Math.min(1200, Math.pow(startHigh / startLow, factor)));
             double anchor = startLow * Math.pow(startHigh / startLow, at);
-            double low = Math.max(20, Math.min(22000 / ratio, anchor / Math.pow(ratio, at)));
+            double low = Math.max(20, Math.min(Settings.HIGHEST / ratio, anchor / Math.pow(ratio, at)));
             settings.setRange((float) low, (float) (low * ratio));
         } else {
-            float width = Settings.clamp((startHigh - startLow) * factor, 200, 21980);
+            float width = Settings.clamp((startHigh - startLow) * factor, 200, 23980);
             float anchor = startLow + (startHigh - startLow) * at;
-            float low = Settings.clamp(anchor - width * at, 20, 22000 - width);
+            float low = Settings.clamp(anchor - width * at, 20, Settings.HIGHEST - width);
             settings.setRange(low, low + width);
         }
     }
@@ -92,11 +95,11 @@ final class SpectrogramView extends View {
     private void pan(float amount) {
         if (settings.log) {
             double ratio = settings.maxHz / settings.minHz;
-            double low = Math.max(20, Math.min(22000 / ratio, settings.minHz * Math.pow(ratio, amount)));
+            double low = Math.max(20, Math.min(Settings.HIGHEST / ratio, settings.minHz * Math.pow(ratio, amount)));
             settings.setRange((float) low, (float) (low * ratio));
         } else {
             float width = settings.maxHz - settings.minHz;
-            float low = Settings.clamp(settings.minHz + width * amount, 20, 22000 - width);
+            float low = Settings.clamp(settings.minHz + width * amount, 20, Settings.HIGHEST - width);
             settings.setRange(low, low + width);
         }
     }
@@ -115,7 +118,7 @@ final class SpectrogramView extends View {
 
     /** Frequency at a height fraction, 0 being the bottom. */
     private float hzAt(float f) {
-        float low = settings.minHz, high = settings.maxHz;
+        float low = settings.minHz, high = Math.min(settings.maxHz, Settings.top());
         return settings.log ? (float) (low * Math.pow(high / low, f)) : low + (high - low) * f;
     }
 
@@ -138,8 +141,9 @@ final class SpectrogramView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         int count = Analyzer.count, rate = Analyzer.rate;
-        // Stops at the newest audio, so the picture holds still while paused.
-        long now = Math.min(System.currentTimeMillis() - settings.delay, Analyzer.latest);
+        // Holds still while paused. While playing it follows the clock, so it moves evenly.
+        if (audio.isMusicActive() || shown == 0) shown = System.currentTimeMillis() - settings.delay;
+        long now = shown;
         buildColors();
         java.util.Arrays.fill(pixels, colors[0]);
         for (int y = 0; y <= H; y++) edges[y] = hzAt((float) y / H);
