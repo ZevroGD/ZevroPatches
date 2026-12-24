@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.5.6-dev.9](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.9) (2026-12-24)
+
 ### YouTube Music
 
 - **YouTube Music - Spectrogram (experimental):** Adds animations, shows the full pitch range, replaces Detail with a Quality slider, removes the presets and time slider, and fixes the cut-off play button and sync stutter.

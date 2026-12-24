@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T15:02:06",
-  "description": "### YouTube Music - **YouTube Music - Spectrogram (experimental):** Dragging no longer zooms on the even scale, sync is now measured from the player, and analysis stops while the page is closed or hidden.",
-  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.5.6-dev.8/patches-1.5.6-dev.8.mpp",
+  "created_at": "2026-12-24T20:57:08",
+  "description": "### YouTube Music - **YouTube Music - Spectrogram (experimental):** Adds animations, shows the full pitch range, replaces Detail with a Quality slider, removes the presets and time slider, and fixes the cut-off play button and sync stutter.",
+  "download_url": "https://github.com/ZevroGD/ZevroPatches/releases/download/v1.5.6-dev.9/patches-1.5.6-dev.9.mpp",
   "signature_download_url": "",
-  "version": "1.5.6-dev.8"
+  "version": "1.5.6-dev.9"
 }
