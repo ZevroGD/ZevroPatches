@@ -4,6 +4,8 @@
 
 <!-- Add new user-visible changes here. The release workflow archives this section. -->
 
+## [1.5.6-dev.10](https://github.com/ZevroGD/ZevroPatches/releases/tag/v1.5.6-dev.10) (2026-12-25)
+
 ### YouTube Music
 
 - **YouTube Music - Spectrogram (experimental):** Less background noise in the picture, and Quiet sounds can now hide more of it.
