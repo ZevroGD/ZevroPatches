@@ -172,7 +172,9 @@ final class SpectrogramView extends View {
                 }
                 float db = level / 2 - 120;
                 float v = (db - settings.floor) / (-10 - settings.floor);
-                pixels[(H - 1 - y) * W + x] = colors[(int) (Settings.clamp(v, 0, 1) * 255)];
+                v = Settings.clamp(v, 0, 1);
+                v = v * v * (3 - 2 * v); // darkens the faint noise and keeps the notes bright
+                pixels[(H - 1 - y) * W + x] = colors[(int) (v * 255)];
             }
         }
         bitmap.setPixels(pixels, 0, W, 0, 0, W, H);

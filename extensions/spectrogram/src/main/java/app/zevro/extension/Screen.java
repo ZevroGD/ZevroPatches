@@ -185,8 +185,8 @@ final class Screen {
         int size = 2;
         for (int i = 0; i < SIZES.length; i++) if (SIZES[i] == settings.size) size = i;
         slider(list, p -> "Quality  \u00b7  " + quality[p], 3, size, p -> settings.setSize(SIZES[p]));
-        slider(list, p -> "Quiet sounds  \u00b7  " + (p < 20 ? "hidden" : p < 45 ? "normal" : "boosted"), 60,
-                -settings.floor - 50, p -> settings.floor = -50 - p);
+        slider(list, p -> "Quiet sounds  \u00b7  " + (p < 35 ? "hidden" : p < 60 ? "normal" : "boosted"), 75,
+                -settings.floor - 35, p -> settings.floor = -35 - p);
         // Further ahead than -250 ms there is often no audio to draw yet.
         slider(list, p -> "Sync  \u00b7  " + (p - 5) * 50 + " ms", 15, settings.delay / 50 + 5,
                 p -> settings.delay = (p - 5) * 50);
